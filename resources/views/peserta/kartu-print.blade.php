@@ -108,24 +108,6 @@
                     </div>
                 </div>
             </div>
-
-            <!-- Petunjuk Singkat & Tanda Tangan -->
-            <div class="mt-6 pt-4 border-t border-gray-200 grid grid-cols-2 gap-4 text-xs">
-                <div>
-                    <h5 class="font-bold text-gray-700 mb-1">Tata Tertib Peserta:</h5>
-                    <ol class="list-decimal list-inside text-[11px] text-gray-600 space-y-0.5">
-                        <li>Wajib membawa kartu ini saat pelaksanaan TO.</li>
-                        <li>Hadir 15 menit sebelum sesi ujian dimulai.</li>
-                        <li>Dilarang membuka tab lain selama ujian CBT.</li>
-                    </ol>
-                </div>
-                <div class="text-center flex flex-col justify-end">
-                    <p class="text-[11px] text-gray-600">Yogyakarta, {{ date('d F Y') }}</p>
-                    <p class="text-[11px] font-bold text-gray-800 mt-0.5">Ketua Panitia TO TKA</p>
-                    <div class="h-10"></div>
-                    <p class="text-[11px] font-bold text-uii-blue underline">SMA UII YOGYAKARTA</p>
-                </div>
-            </div>
         </div>
     </div>
 
