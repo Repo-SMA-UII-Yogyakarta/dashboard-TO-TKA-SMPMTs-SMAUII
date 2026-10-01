@@ -5,12 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Peserta extends Authenticatable
 {
     use HasFactory;
 
     protected $fillable = [
+        'jadwal_to_id',
         'username',
         'password',
         'nama',
@@ -19,12 +21,19 @@ class Peserta extends Authenticatable
         'sesi_waktu',
         'link_soal',
         'nomor_peserta',
-        'ruangan',
     ];
 
     protected $casts = [
         'tanggal_lahir' => 'date',
     ];
+
+    /**
+     * Relasi ke Jadwal TO
+     */
+    public function jadwalTo(): BelongsTo
+    {
+        return $this->belongsTo(JadwalTo::class, 'jadwal_to_id');
+    }
 
     /**
      * Relasi ke data Nilai Ujian

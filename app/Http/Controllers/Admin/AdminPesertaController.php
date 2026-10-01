@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Peserta;
+use App\Models\JadwalTo;
 use App\Services\PesertaImportService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -12,12 +13,23 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class AdminPesertaController extends Controller
 {
     /**
-     * Tampilkan daftar seluruh peserta dengan pencarian dan filter
+     * Tampilkan daftar seluruh peserta dengan filter dinamis, pencarian, dan pagination
      */
     public function index(Request $request)
     {
-        $query = Peserta::with('nilai')->latest();
+        $query = Peserta::with(['nilai', 'jadwalTo'])->latest();
 
+        // Filter Jadwal TO
+        if ($request->filled('jadwal_to_id')) {
+            $query->where('jadwal_to_id', $request->input('jadwal_to_id'));
+        }
+
+        // Filter Sekolah
+        if ($request->filled('sekolah')) {
+            $query->where('sekolah_asal', $request->input('sekolah'));
+        }
+
+        // Pencarian Search bar
         if ($request->filled('search')) {
             $search = $request->input('search');
             $query->where(function($q) use ($search) {
@@ -28,14 +40,54 @@ class AdminPesertaController extends Controller
             });
         }
 
+        // Filter Sesi Waktu
         if ($request->filled('sesi')) {
             $query->where('sesi_waktu', $request->input('sesi'));
         }
 
-        $pesertas = $query->paginate(20)->withQueryString();
+        // Pagination: default 10 per halaman, atau Tampilkan Semua jika 'all'
+        $showAll = $request->input('per_page') === 'all';
+        if ($showAll) {
+            $pesertas = $query->paginate(1000)->withQueryString();
+        } else {
+            $pesertas = $query->paginate(10)->withQueryString();
+        }
+
+        $jadwalList = JadwalTo::orderBy('tahun', 'desc')->orderBy('batch', 'asc')->get();
         $sesiList = Peserta::select('sesi_waktu')->whereNotNull('sesi_waktu')->distinct()->pluck('sesi_waktu');
 
-        return view('admin.peserta.index', compact('pesertas', 'sesiList'));
+        // Daftar sekolah untuk dropdown
+        $sekolahQuery = Peserta::select('sekolah_asal')->whereNotNull('sekolah_asal')->where('sekolah_asal', '!=', '');
+        if ($request->filled('jadwal_to_id')) {
+            $sekolahQuery->where('jadwal_to_id', $request->input('jadwal_to_id'));
+        }
+        $sekolahList = $sekolahQuery->distinct()->orderBy('sekolah_asal')->pluck('sekolah_asal');
+
+        return view('admin.peserta.index', compact('pesertas', 'jadwalList', 'sesiList', 'sekolahList', 'showAll'));
+    }
+
+    /**
+     * Endpoint API AJAX untuk filter combobox sekolah dinamis berdasarkan jadwal
+     */
+    public function getSekolahByJadwal(Request $request)
+    {
+        $jadwalId = $request->get('jadwal_to_id');
+        $search = $request->get('q');
+
+        $query = Peserta::select('sekolah_asal')
+            ->whereNotNull('sekolah_asal')
+            ->where('sekolah_asal', '!=', '');
+
+        if ($jadwalId) {
+            $query->where('jadwal_to_id', $jadwalId);
+        }
+
+        if ($search) {
+            $query->where('sekolah_asal', 'LIKE', '%' . $search . '%');
+        }
+
+        $sekolah = $query->distinct()->orderBy('sekolah_asal')->limit(20)->pluck('sekolah_asal');
+        return response()->json($sekolah);
     }
 
     /**
@@ -43,7 +95,8 @@ class AdminPesertaController extends Controller
      */
     public function create()
     {
-        return view('admin.peserta.create');
+        $jadwalList = JadwalTo::where('is_active', true)->get();
+        return view('admin.peserta.create', compact('jadwalList'));
     }
 
     /**
@@ -52,6 +105,7 @@ class AdminPesertaController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
+            'jadwal_to_id'  => 'nullable|exists:jadwal_tos,id',
             'username'      => 'required|string|unique:pesertas,username',
             'password'      => 'required|string',
             'nama'          => 'required|string|max:255',
@@ -60,11 +114,20 @@ class AdminPesertaController extends Controller
             'sesi_waktu'    => 'nullable|string|max:100',
             'link_soal'     => 'nullable|url',
             'nomor_peserta' => 'nullable|string|unique:pesertas,nomor_peserta',
-            'ruangan'       => 'nullable|string|max:100',
         ]);
+
+        // Sanitasi kapital
+        $validated['nama'] = strtoupper(trim($validated['nama']));
+        if (!empty($validated['sekolah_asal'])) {
+            $validated['sekolah_asal'] = strtoupper(trim($validated['sekolah_asal']));
+        }
 
         if (empty($validated['nomor_peserta'])) {
             $validated['nomor_peserta'] = 'TKA-' . $validated['username'];
+        }
+
+        if (empty($validated['link_soal'])) {
+            $validated['link_soal'] = 'https://to-aspdsmp.smauiiyk.sch.id/';
         }
 
         Peserta::create($validated);
@@ -77,7 +140,8 @@ class AdminPesertaController extends Controller
      */
     public function edit(Peserta $peserta)
     {
-        return view('admin.peserta.edit', compact('peserta'));
+        $jadwalList = JadwalTo::all();
+        return view('admin.peserta.edit', compact('peserta', 'jadwalList'));
     }
 
     /**
@@ -86,6 +150,7 @@ class AdminPesertaController extends Controller
     public function update(Request $request, Peserta $peserta)
     {
         $validated = $request->validate([
+            'jadwal_to_id'  => 'nullable|exists:jadwal_tos,id',
             'username'      => 'required|string|unique:pesertas,username,' . $peserta->id,
             'password'      => 'required|string',
             'nama'          => 'required|string|max:255',
@@ -94,8 +159,16 @@ class AdminPesertaController extends Controller
             'sesi_waktu'    => 'nullable|string|max:100',
             'link_soal'     => 'nullable|url',
             'nomor_peserta' => 'nullable|string|unique:pesertas,nomor_peserta,' . $peserta->id,
-            'ruangan'       => 'nullable|string|max:100',
         ]);
+
+        $validated['nama'] = strtoupper(trim($validated['nama']));
+        if (!empty($validated['sekolah_asal'])) {
+            $validated['sekolah_asal'] = strtoupper(trim($validated['sekolah_asal']));
+        }
+
+        if (empty($validated['link_soal'])) {
+            $validated['link_soal'] = 'https://to-aspdsmp.smauiiyk.sch.id/';
+        }
 
         $peserta->update($validated);
 
@@ -141,7 +214,8 @@ class AdminPesertaController extends Controller
     public function import(Request $request, PesertaImportService $importService)
     {
         $request->validate([
-            'file_csv' => 'required|file|mimes:csv,txt|max:10240',
+            'file_csv'     => 'required|file|mimes:csv,txt|max:10240',
+            'jadwal_to_id' => 'nullable|exists:jadwal_tos,id',
         ], [
             'file_csv.required' => 'Silakan pilih file CSV yang ingin diimpor.',
             'file_csv.mimes'    => 'Format file harus berupa CSV (.csv).',
@@ -149,7 +223,9 @@ class AdminPesertaController extends Controller
         ]);
 
         $file = $request->file('file_csv');
-        $result = $importService->importCsv($file->getRealPath());
+        $jadwalToId = $request->filled('jadwal_to_id') ? (int)$request->input('jadwal_to_id') : null;
+
+        $result = $importService->importCsv($file->getRealPath(), $jadwalToId);
 
         if (!$result['status']) {
             return back()->with('error', $result['message'])->with('import_errors', $result['errors']);
@@ -175,12 +251,10 @@ class AdminPesertaController extends Controller
 
         return response()->stream(function () {
             $handle = fopen('php://output', 'w');
-            // Header baris
-            fputcsv($handle, ['username', 'password', 'nama', 'sekolah_asal', 'tanggal_lahir', 'sesi_waktu', 'link_soal', 'nomor_peserta', 'ruangan']);
+            fputcsv($handle, ['username', 'password', 'nama', 'sekolah_asal', 'tanggal_lahir', 'sesi_waktu', 'link_soal', 'nomor_peserta']);
             
-            // Baris Contoh
-            fputcsv($handle, ['2026001', 'rahasia123', 'Muhammad Fikri Saputra', 'SMP Negeri 1 Sleman', '2011-04-15', 'Sesi 1 (08.00-10.00)', 'https://cbt.smauii.sch.id/exam/demo', 'TKA-2026-001', 'Lab Komputer 1']);
-            fputcsv($handle, ['2026002', 'pass456', 'Aisyah Putri Maharani', 'MTsN 1 Yogyakarta', '2011-08-22', 'Sesi 2 (10.30-12.30)', 'https://cbt.smauii.sch.id/exam/demo', 'TKA-2026-002', 'Lab Komputer 2']);
+            fputcsv($handle, ['2026001', 'rahasia123', 'MUHAMMAD FIKRI SAPUTRA', 'SMP NEGERI 1 SLEMAN', '2011-04-15', 'Sesi 1 (08.00-10.00)', 'https://to-aspdsmp.smauiiyk.sch.id/', 'TKA-2026-001']);
+            fputcsv($handle, ['2026002', 'pass456', 'AISYAH PUTRI MAHARANI', 'MTSN 1 YOGYAKARTA', '2011-08-22', 'Sesi 2 (10.30-12.30)', 'https://to-aspdsmp.smauiiyk.sch.id/', 'TKA-2026-002']);
             
             fclose($handle);
         }, 200, $headers);

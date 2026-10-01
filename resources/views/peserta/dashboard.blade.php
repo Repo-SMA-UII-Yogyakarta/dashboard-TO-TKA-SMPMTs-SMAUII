@@ -12,7 +12,7 @@
             <p class="text-sm text-gray-500">{{ $peserta->sekolah_asal }} &bull; Username: <span class="font-mono font-bold text-gray-700">{{ $peserta->username }}</span></p>
         </div>
         <div class="flex items-center gap-3">
-            <a href="{{ route('peserta.kartu.print') }}" target="_blank" class="btn-success text-xs md:text-sm py-2 px-3.5 shadow-sm">
+            <a href="{{ route('kartu.print') }}" target="_blank" class="btn-success text-xs md:text-sm py-2 px-3.5 shadow-sm">
                 <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                 Download Kartu
             </a>
@@ -30,8 +30,10 @@
             <button onclick="switchTab('nilai')" id="tab-btn-nilai" class="tab-btn inactive-tab py-3.5 px-3 md:px-1 border-b-2 font-bold text-sm inline-flex items-center gap-2">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
                 Cek Nilai
-                @if(!$peserta->nilai)
-                    <span class="ml-1 text-[10px] bg-gray-200 text-gray-600 px-1.5 py-0.5 rounded-full font-medium">Belum Rilis</span>
+                @if(!$isNilaiPublished)
+                    <span class="ml-1 text-[10px] bg-red-100 text-red-600 px-1.5 py-0.5 rounded-full font-medium">Ditutup</span>
+                @elseif(!$peserta->nilai)
+                    <span class="ml-1 text-[10px] bg-gray-200 text-gray-600 px-1.5 py-0.5 rounded-full font-medium">Belum Ada</span>
                 @else
                     <span class="ml-1 text-[10px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full font-medium">Tersedia</span>
                 @endif

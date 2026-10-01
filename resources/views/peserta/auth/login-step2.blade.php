@@ -21,10 +21,10 @@
                     <span class="font-bold text-uii-blue font-mono">{{ $peserta->username }}</span>
                     <span class="text-xs text-gray-600 ml-1">({{ $maskedNama }})</span>
                 </div>
-                <a href="{{ route('peserta.login') }}" class="text-xs text-blue-600 hover:underline">Ganti</a>
+                <a href="{{ route('login') }}" class="text-xs text-blue-600 hover:underline">Ganti</a>
             </div>
 
-            <form action="{{ route('peserta.login.verify') }}" method="POST" class="space-y-5">
+            <form action="{{ route('login.verify') }}" method="POST" class="space-y-5">
                 @csrf
                 <div>
                     <label for="tanggal_lahir" class="block text-sm font-semibold text-gray-700 mb-1.5">Tanggal Lahir Anda</label>

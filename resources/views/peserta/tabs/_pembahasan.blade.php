@@ -15,7 +15,7 @@
 
         <div class="shrink-0 text-center md:text-right">
             @if($canDownloadPembahasan)
-                <a href="{{ route('peserta.pembahasan.download') }}" class="btn-success text-base py-3 px-6 shadow-md hover:shadow-lg">
+                <a href="{{ route('pembahasan.download') }}" class="btn-success text-base py-3 px-6 shadow-md hover:shadow-lg">
                     <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                     Download Pembahasan PDF
                 </a>

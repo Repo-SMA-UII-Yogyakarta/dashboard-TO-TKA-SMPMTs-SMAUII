@@ -15,9 +15,7 @@
     <header class="bg-uii-blue text-white shadow-md border-b-4 border-uii-yellow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center font-black text-uii-blue text-xl shadow-sm border border-yellow-300">
-                    UII
-                </div>
+                <img src="{{ asset('images/logo-sma-uii.png') }}" alt="Logo SMA UII" class="w-10 h-10 object-contain drop-shadow-sm">
                 <div>
                     <h1 class="text-lg md:text-xl font-bold tracking-tight leading-tight">TO TKA SMP/MTs</h1>
                     <p class="text-xs text-yellow-300 font-medium tracking-wide">SMA UII YOGYAKARTA</p>
@@ -30,7 +28,7 @@
                     <p class="text-sm font-semibold">{{ Auth::guard('peserta')->user()->nama }}</p>
                     <p class="text-xs text-blue-200">{{ Auth::guard('peserta')->user()->sekolah_asal }}</p>
                 </div>
-                <form action="{{ route('peserta.logout') }}" method="POST">
+                <form action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button type="submit" class="bg-red-600 hover:bg-red-700 text-white text-xs md:text-sm font-medium py-1.5 px-3 rounded-md transition shadow-sm inline-flex items-center gap-1.5">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>

@@ -8,6 +8,8 @@ use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminPesertaController;
 use App\Http\Controllers\Admin\AdminNilaiController;
 use App\Http\Controllers\Admin\AdminPembahasanController;
+use App\Http\Controllers\Admin\AdminSettingController;
+use App\Http\Controllers\Admin\JadwalToController;
 
 /*
 |--------------------------------------------------------------------------
@@ -15,37 +17,40 @@ use App\Http\Controllers\Admin\AdminPembahasanController;
 |--------------------------------------------------------------------------
 */
 
-// Redirect root ke login peserta
-Route::get('/', function () {
-    return redirect()->route('peserta.login');
+// ==========================================
+// RUTE MODUL PESERTA (Root Domain / Tanpa Prefix)
+// ==========================================
+
+// Autentikasi Peserta (2-Step Verification)
+Route::get('/', [PesertaAuthController::class, 'showLogin'])->name('login');
+Route::post('/login/step1', [PesertaAuthController::class, 'checkUsername'])->name('login.step1');
+Route::get('/login/confirm', [PesertaAuthController::class, 'showConfirm'])->name('login.confirm');
+Route::post('/login/verify', [PesertaAuthController::class, 'verifyBirthDate'])->name('login.verify');
+Route::post('/logout', [PesertaAuthController::class, 'logout'])->name('logout');
+
+// Protected Area Peserta
+Route::middleware('auth.peserta')->group(function () {
+    Route::get('/dashboard', [PesertaDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/kartu/print', [PesertaDashboardController::class, 'printKartu'])->name('kartu.print');
+    Route::get('/pembahasan/download', [PesertaDashboardController::class, 'downloadPembahasan'])->name('pembahasan.download');
 });
 
-// ==========================================
-// RUTE MODUL PESERTA
-// ==========================================
+// Backward compatibility redirect untuk url lama /peserta/*
 Route::prefix('peserta')->name('peserta.')->group(function () {
-    // 2-Step Authentication
-    Route::get('/login', [PesertaAuthController::class, 'showLogin'])->name('login');
+    Route::get('/', fn() => redirect()->route('login'));
+    Route::get('/login', fn() => redirect()->route('login'))->name('login');
     Route::post('/login/step1', [PesertaAuthController::class, 'checkUsername'])->name('login.step1');
-    Route::get('/login/confirm', [PesertaAuthController::class, 'showConfirm'])->name('login.confirm');
+    Route::get('/login/confirm', fn() => redirect()->route('login.confirm'))->name('login.confirm');
     Route::post('/login/verify', [PesertaAuthController::class, 'verifyBirthDate'])->name('login.verify');
     Route::post('/logout', [PesertaAuthController::class, 'logout'])->name('logout');
-
-    // Protected Peserta Area
-    Route::middleware('auth.peserta')->group(function () {
-        Route::get('/dashboard', [PesertaDashboardController::class, 'index'])->name('dashboard');
-        Route::get('/kartu/print', [PesertaDashboardController::class, 'printKartu'])->name('kartu.print');
-        Route::get('/pembahasan/download', [PesertaDashboardController::class, 'downloadPembahasan'])->name('pembahasan.download');
-    });
+    Route::get('/dashboard', fn() => redirect()->route('dashboard'))->name('dashboard');
+    Route::get('/kartu/print', fn() => redirect()->route('kartu.print'))->name('kartu.print');
+    Route::get('/pembahasan/download', fn() => redirect()->route('pembahasan.download'))->name('pembahasan.download');
 });
 
-// Alias login umum ke peserta
-Route::get('/login', function() {
-    return redirect()->route('peserta.login');
-});
 
 // ==========================================
-// RUTE MODUL ADMIN
+// RUTE MODUL ADMIN (Tetap Prefix /admin/..)
 // ==========================================
 Route::prefix('admin')->name('admin.')->group(function () {
     // Admin Auth
@@ -57,6 +62,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('auth.admin')->group(function () {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
+        // Master Jadwal TO
+        Route::resource('jadwal', JadwalToController::class);
+
         // Manajemen Peserta & CBT
         Route::get('/peserta', [AdminPesertaController::class, 'index'])->name('peserta.index');
         Route::get('/peserta/create', [AdminPesertaController::class, 'create'])->name('peserta.create');
@@ -67,6 +75,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('/peserta-bulk-delete', [AdminPesertaController::class, 'bulkDestroy'])->name('peserta.bulk-delete');
         Route::post('/peserta/import', [AdminPesertaController::class, 'import'])->name('peserta.import');
         Route::get('/peserta/template/download', [AdminPesertaController::class, 'downloadTemplate'])->name('peserta.template');
+        Route::get('/peserta/api/sekolah', [AdminPesertaController::class, 'getSekolahByJadwal'])->name('peserta.api-sekolah');
 
         // Manajemen Nilai
         Route::get('/nilai', [AdminNilaiController::class, 'index'])->name('nilai.index');
@@ -78,5 +87,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/pembahasan/upload', [AdminPembahasanController::class, 'upload'])->name('pembahasan.upload');
         Route::post('/pembahasan/toggle', [AdminPembahasanController::class, 'toggle'])->name('pembahasan.toggle');
         Route::get('/pembahasan/test-download', [AdminPembahasanController::class, 'downloadTest'])->name('pembahasan.test-download');
+
+        // Pengaturan Sistem (Toggle Nilai & Tanggal Lahir)
+        Route::get('/settings', [AdminSettingController::class, 'index'])->name('settings.index');
+        Route::post('/settings/toggle-nilai', [AdminSettingController::class, 'toggleNilai'])->name('settings.toggle-nilai');
+        Route::post('/settings/toggle-birthdate', [AdminSettingController::class, 'toggleBirthdate'])->name('settings.toggle-birthdate');
     });
 });

@@ -14,6 +14,19 @@
             @csrf
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Jadwal / Gelombang (Batch)</label>
+                    <select name="jadwal_to_id" class="w-full text-xs px-3.5 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-uii-blue focus:outline-none">
+                        <option value="">-- Pilih Jadwal / Batch --</option>
+                        @foreach($jadwalList as $j)
+                            <option value="{{ $j->id }}" {{ old('jadwal_to_id') == $j->id ? 'selected' : '' }}>
+                                {{ $j->label }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('jadwal_to_id') <p class="text-[11px] text-red-600 mt-1">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
                     <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Username CBT <span class="text-red-500">*</span></label>
                     <input type="text" name="username" value="{{ old('username') }}" required placeholder="Contoh: 2026003"
                         class="w-full text-xs px-3.5 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-uii-blue focus:outline-none">
@@ -27,16 +40,22 @@
                     @error('password') <p class="text-[11px] text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
 
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Nomor Peserta (Opsional)</label>
+                    <input type="text" name="nomor_peserta" value="{{ old('nomor_peserta') }}" placeholder="Auto-generate jika kosong"
+                        class="w-full text-xs px-3.5 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-uii-blue focus:outline-none">
+                </div>
+
                 <div class="md:col-span-2">
                     <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Nama Lengkap Peserta <span class="text-red-500">*</span></label>
-                    <input type="text" name="nama" value="{{ old('nama') }}" required placeholder="Nama Siswa Sesuai Ijazah"
+                    <input type="text" name="nama" value="{{ old('nama') }}" required placeholder="Nama Siswa Sesuai Ijazah (Otomatis Kapital)"
                         class="w-full text-xs px-3.5 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-uii-blue focus:outline-none">
                     @error('nama') <p class="text-[11px] text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Asal Sekolah</label>
-                    <input type="text" name="sekolah_asal" value="{{ old('sekolah_asal') }}" placeholder="SMP / MTs"
+                    <input type="text" name="sekolah_asal" value="{{ old('sekolah_asal') }}" placeholder="SMP / MTs (Otomatis Kapital)"
                         class="w-full text-xs px-3.5 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-uii-blue focus:outline-none">
                 </div>
 
@@ -47,21 +66,15 @@
                     @error('tanggal_lahir') <p class="text-[11px] text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
 
-                <div>
+                <div class="md:col-span-2">
                     <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Jadwal Sesi Ujian</label>
                     <input type="text" name="sesi_waktu" value="{{ old('sesi_waktu', 'Sesi 1 (08.00 - 10.00 WIB)') }}"
                         class="w-full text-xs px-3.5 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-uii-blue focus:outline-none">
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Ruangan / Tempat</label>
-                    <input type="text" name="ruangan" value="{{ old('ruangan', 'Lab Komputer 1') }}"
-                        class="w-full text-xs px-3.5 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-uii-blue focus:outline-none">
-                </div>
-
                 <div class="md:col-span-2">
                     <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Link Soal CBT</label>
-                    <input type="url" name="link_soal" value="{{ old('link_soal', 'https://cbt.smauii.sch.id/exam/demo') }}"
+                    <input type="url" name="link_soal" value="{{ old('link_soal', 'https://to-aspdsmp.smauiiyk.sch.id/') }}"
                         class="w-full text-xs px-3.5 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-uii-blue focus:outline-none">
                 </div>
             </div>

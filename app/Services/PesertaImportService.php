@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Peserta;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 
 class PesertaImportService
@@ -13,9 +12,10 @@ class PesertaImportService
      * Import peserta dari file CSV.
      *
      * @param string $filePath
+     * @param int|null $jadwalToId
      * @return array [status, created, updated, errors, message]
      */
-    public function importCsv(string $filePath): array
+    public function importCsv(string $filePath, ?int $jadwalToId = null): array
     {
         $created = 0;
         $updated = 0;
@@ -67,28 +67,47 @@ class PesertaImportService
                 // Normalisasi tanggal lahir
                 $tanggalLahirRaw = trim($data['tanggal_lahir'] ?? '');
                 $tanggalLahir = null;
-                try {
-                    $tanggalLahir = Carbon::parse($tanggalLahirRaw)->format('Y-m-d');
-                } catch (\Exception $e) {
-                    $errors[] = "Baris {$rowIndex} ({$username}): Format tanggal lahir tidak valid '{$tanggalLahirRaw}'. Gunakan format YYYY-MM-DD.";
-                    $rowIndex++;
-                    continue;
+                if (!empty($tanggalLahirRaw)) {
+                    try {
+                        $tanggalLahir = Carbon::parse($tanggalLahirRaw)->format('Y-m-d');
+                    } catch (\Exception $e) {
+                        $errors[] = "Baris {$rowIndex} ({$username}): Format tanggal lahir tidak valid '{$tanggalLahirRaw}'. Gunakan format YYYY-MM-DD.";
+                        $rowIndex++;
+                        continue;
+                    }
                 }
+
+                // Sanitasi Nama Siswa & Nama Sekolah (strtoupper & trim)
+                $rawNama = $data['nama'] ?? ($data['nama_siswa'] ?? 'PESERTA CBT');
+                $namaSiswa = strtoupper(trim($rawNama));
+
+                $rawSekolah = $data['sekolah_asal'] ?? ($data['nama_sekolah'] ?? '-');
+                $namaSekolah = strtoupper(trim($rawSekolah));
+
+                // Auto-fill link CBT jika kosong / default
+                $linkSoal = !empty($data['link_soal']) ? trim($data['link_soal']) : 'https://to-aspdsmp.smauiiyk.sch.id/';
+
+                $nomorPeserta = !empty($data['nomor_peserta']) ? trim($data['nomor_peserta']) : 'TKA-' . $username;
 
                 $exists = Peserta::where('username', $username)->exists();
 
+                $updateData = [
+                    'password'      => trim($data['password'] ?? '123456'),
+                    'nama'          => $namaSiswa,
+                    'sekolah_asal'  => $namaSekolah,
+                    'tanggal_lahir' => $tanggalLahir,
+                    'sesi_waktu'    => trim($data['sesi_waktu'] ?? '-'),
+                    'link_soal'     => $linkSoal,
+                    'nomor_peserta' => $nomorPeserta,
+                ];
+
+                if ($jadwalToId) {
+                    $updateData['jadwal_to_id'] = $jadwalToId;
+                }
+
                 Peserta::updateOrCreate(
                     ['username' => $username],
-                    [
-                        'password'      => trim($data['password'] ?? '123456'),
-                        'nama'          => trim($data['nama'] ?? 'Peserta CBT'),
-                        'sekolah_asal'  => trim($data['sekolah_asal'] ?? '-'),
-                        'tanggal_lahir' => $tanggalLahir,
-                        'sesi_waktu'    => trim($data['sesi_waktu'] ?? '-'),
-                        'link_soal'     => trim($data['link_soal'] ?? '#'),
-                        'nomor_peserta' => !empty($data['nomor_peserta']) ? trim($data['nomor_peserta']) : 'TKA-' . $username,
-                        'ruangan'       => trim($data['ruangan'] ?? '-'),
-                    ]
+                    $updateData
                 );
 
                 if ($exists) {
@@ -105,20 +124,19 @@ class PesertaImportService
 
             return [
                 'status'  => true,
+                'message' => "Proses impor selesai! {$created} data baru berhasil ditambahkan, {$updated} data berhasil diperbarui.",
                 'created' => $created,
                 'updated' => $updated,
                 'errors'  => $errors,
-                'message' => "Proses import berhasil: {$created} data baru ditambahkan, {$updated} data diperbarui.",
             ];
         } catch (\Throwable $e) {
             DB::rollBack();
-            Log::error('Import Peserta Exception: ' . $e->getMessage());
             return [
                 'status'  => false,
-                'message' => 'Terjadi kesalahan sistem saat mengimpor data: ' . $e->getMessage(),
-                'created' => $created,
-                'updated' => $updated,
-                'errors'  => array_merge($errors, [$e->getMessage()]),
+                'message' => 'Terjadi kesalahan sistem saat memproses impor CSV: ' . $e->getMessage(),
+                'created' => 0,
+                'updated' => 0,
+                'errors'  => [$e->getMessage()],
             ];
         }
     }

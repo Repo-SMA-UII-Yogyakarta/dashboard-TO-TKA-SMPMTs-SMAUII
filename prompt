@@ -1,0 +1,116 @@
+Bertindaklah sebagai Senior Software Architect. Gunakan spesifikasi di bawah ini untuk mengupdate/membuat file `Issue-Perbaikan-V3.md` di root proyek. Pastikan seluruh instruksi teknis, migrasi database, controller, dan tampilan blade tereksekusi dengan presisi.
+
+---
+
+### 1. REFACTORING DATABASE & STRUKTUR TABEL
+
+* **Tabel `jadwal_tos`:**
+* Tambahkan kolom `link_cbt_asal` (string, misal: `[https://to-aspdsmp.smauiiyk.sch.id/](https://to-aspdsmp.smauiiyk.sch.id/)`) untuk keperluan cetak kartu.
+* Tambahkan kolom `link_cbt_direct` (string, misal: `[http://202.162.40.166/login/index.php](http://202.162.40.166/login/index.php)`) untuk tombol aksi di dashboard.
+* Tambahkan kolom kontrol visibilitas & penjadwalan per batch:
+* `is_nilai_active` (boolean, default: false)
+* `nilai_released_at` (datetime, nullable)
+* `is_pembahasan_active` (boolean, default: false)
+* `pembahasan_released_at` (datetime, nullable)
+
+
+
+
+* **Tabel `nilais` (Pembersihan Kolom):**
+* **DROP / Hapus kolom `skor_total` dan `status**` dari tabel `nilai`.
+* Hapus seluruh kalkulasi, pemanggilan, dan validasi terkait `skor_total` serta `status` di seluruh backend (Model, Controller, Resource) dan Frontend (Blade Views).
+
+
+
+---
+
+### 2. MODUL PESERTA (FRONTEND & DASHBOARD)
+
+* **Manajemen Link CBT (Dua Jalur):**
+* **Di Cetak Kartu (`@kartu-print.blade.php`):** Tampilkan teks/link menggunakan `link_cbt_asal`.
+* **Di Dashboard Peserta (`@dashboard.blade.php`):** Pada tombol "Menuju Link CBT", gunakan URL dari `link_cbt_direct` dan sertakan parameter URL otomatis untuk autofill login (contoh: `{link_cbt_direct}?username={username}&password={password}`).
+
+
+* **Akses Pembahasan Peserta:**
+* Pembahasan yang muncul di dashboard siswa wajib disesuaikan dengan `jadwal_to_id` (Tahun Pelaksanaan & Batch) tempat siswa tersebut terdaftar.
+
+
+
+---
+
+### 3. MODUL ADMIN: FILTER DASHBOARD & CASCADING DROPDOWN
+
+* **Sistem Filter Berantai (Cascading Dropdown) Data Peserta:**
+1. **Pilih Tahun Pelaksanaan:** Dropdown utama.
+2. **Dropdown Jadwal / Batch:** Berstatus **Disabled** sampai user memilih *Tahun Pelaksanaan*. Setelah Tahun dipilih, dropdown Batch terbuka dan hanya menampilkan batch di tahun tersebut.
+3. **Dropdown / Combobox Sekolah Asal:** Berstatus **Disabled** sampai *Jadwal / Batch* dipilih.
+
+
+* **Fitur Searchable Combobox Sekolah Asal:**
+* Menampilkan daftar sekolah yang **hanya terdaftar** pada `jadwal_to_id` (Tahun & Batch) yang sedang dipilih.
+* Harus mendukung mode dropdown dan ketik (searchable).
+* Pencarian berbasis *case-insensitive* (mengabaikan huruf besar/kecil) yang mencocokkan nama sekolah terdekat.
+
+
+
+---
+
+### 4. MODUL ADMIN: INPUT/EDIT PESERTA & BULK IMPORT PESERTA
+
+* **Form Input Satuan & Edit Peserta:**
+* Menerapkan logika *Cascading Dropdown* yang sama: Pilih *Tahun Pelaksanaan* lebih dulu $\rightarrow$ Pilih *Batch* yang aktif $\rightarrow$ Simpan `jadwal_to_id`.
+
+
+* **Bulk Import Data Peserta:**
+* Hapus komponen dropdown pilihan jadwal/gelombang global di halaman unggah import.
+* **Struktur Kolom Template CSV Import Peserta:**
+`username, password, nama, sekolah_asal, tanggal_lahir, id_jadwal_to`
+* Catatan: `tanggal_lahir` wajib berformat `DD-MM-YYYY`. Column `id_jadwal_to` bertindak sebagai Foreign Key langsung ke tabel `jadwal_tos`.
+
+
+
+---
+
+### 5. MODUL ADMIN: BULK IMPORT NILAI & HAPUS TEMPLATE DINAMIS
+
+* **Struktur Kolom Template CSV Import Nilai:**
+`username, subtes_1, subtes_2, subtes_3, subtes_4`
+* **Pembersihan Fitur Template Dinamis:**
+* Hapus tombol "Dropdown Template Nilai Dinamis" yang tidak berjalan.
+* Proses import nilai cukup mencocokkan `username` peserta dan memperbarui kolom `subtes_1` hingga `subtes_4`.
+
+
+
+---
+
+### 6. MODUL ADMIN: KONTROL JADWAL TO, VISIBILITAS & SCHEDULER
+
+* **Tampilan Tabel Master `jadwal_tos`:**
+* Tampilkan kolom **`ID Jadwal TO`** secara eksplisit pada tabel index untuk memudahkan Admin melihat ID rujukan saat mengisi file CSV Import.
+
+
+* **Pengaturan Visibilitas & Penjadwalan (On/Off & Scheduler):**
+* Sediakan panel/modal pengaturan visibilitas **per Batch** (`jadwal_to_id`):
+* **Nilai Ujian:** Toggle Switch (On/Off) + Date/Time Picker (`nilai_released_at`).
+* **Pembahasan:** Toggle Switch (On/Off) + Date/Time Picker (`pembahasan_released_at`).
+
+
+* **Logika Backend Visibilitas:**
+* Fitur Nilai/Pembahasan dianggap **AKTIF** jika:
+`is_active == true` **DAN** (`released_at` NULL **ATAU** `now() >= released_at`).
+* Jika nilai belum diunggah untuk siswa tertentu, tombol Nilai tetap *Disabled* meskipun status visibilitas batch sudah On.
+
+
+
+
+
+---
+
+### URUTAN EKSEKUSI UNTUK JUNIOR AGENT:
+
+1. Buat file migration baru untuk penyesuaian tabel `jadwal_tos` dan `nilai` (drop kolom `skor_total` & `status`).
+2. Perbarui Model `JadwalTo`, `Peserta`, dan `Nilai` beserta relasi-relasinya.
+3. Update Controller Admin untuk fitur *Cascading Filter* (Tahun $\rightarrow$ Batch $\rightarrow$ Sekolah Asal) dan *Searchable Combobox*.
+4. Perbarui mekanisme Import CSV Peserta & Nilai sesuai struktur kolom baru.
+5. Update Controller Peserta & Tampilan Blade (`@dashboard` dan `@kartu-print`) untuk penanganan tautan CBT (`link_cbt_asal` vs `link_cbt_direct`).
+6. Implementasikan fitur Penjadwalan (*Scheduler & Toggle Visibilitas*) Nilai dan Pembahasan per Batch.

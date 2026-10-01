@@ -17,9 +17,7 @@
             <div class="flex items-center justify-between h-16">
                 <div class="flex items-center gap-6">
                     <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3">
-                        <div class="w-9 h-9 bg-white rounded-lg flex items-center justify-center font-black text-uii-blue text-lg border border-yellow-300">
-                            UII
-                        </div>
+                        <img src="{{ asset('images/logo-sma-uii.png') }}" alt="Logo SMA UII" class="w-9 h-9 object-contain drop-shadow-sm">
                         <div>
                             <span class="font-extrabold text-base tracking-tight block">PANEL ADMIN</span>
                             <span class="text-[10px] text-yellow-300 font-semibold tracking-wider block">TO TKA SMA UII</span>
@@ -31,6 +29,9 @@
                         <a href="{{ route('admin.dashboard') }}" class="px-3 py-2 rounded-md text-xs font-semibold {{ request()->routeIs('admin.dashboard') ? 'bg-blue-800 text-yellow-300' : 'text-blue-100 hover:bg-blue-800/60' }}">
                             Dashboard
                         </a>
+                        <a href="{{ route('admin.jadwal.index') }}" class="px-3 py-2 rounded-md text-xs font-semibold {{ request()->routeIs('admin.jadwal.*') ? 'bg-blue-800 text-yellow-300' : 'text-blue-100 hover:bg-blue-800/60' }}">
+                            Jadwal TO
+                        </a>
                         <a href="{{ route('admin.peserta.index') }}" class="px-3 py-2 rounded-md text-xs font-semibold {{ request()->routeIs('admin.peserta.*') ? 'bg-blue-800 text-yellow-300' : 'text-blue-100 hover:bg-blue-800/60' }}">
                             Data Peserta
                         </a>
@@ -39,6 +40,9 @@
                         </a>
                         <a href="{{ route('admin.pembahasan.index') }}" class="px-3 py-2 rounded-md text-xs font-semibold {{ request()->routeIs('admin.pembahasan.*') ? 'bg-blue-800 text-yellow-300' : 'text-blue-100 hover:bg-blue-800/60' }}">
                             File Pembahasan
+                        </a>
+                        <a href="{{ route('admin.settings.index') }}" class="px-3 py-2 rounded-md text-xs font-semibold {{ request()->routeIs('admin.settings.*') ? 'bg-blue-800 text-yellow-300' : 'text-blue-100 hover:bg-blue-800/60' }}">
+                            Pengaturan
                         </a>
                     </div>
                 </div>

@@ -5,12 +5,11 @@ namespace App\Services;
 use App\Models\Peserta;
 use App\Models\Nilai;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 class NilaiImportService
 {
     /**
-     * Import Nilai peserta dari CSV.
+     * Import Nilai peserta dari CSV (Toleran terhadap nilai kosong/null).
      *
      * @param string $filePath
      * @return array
@@ -45,7 +44,7 @@ class NilaiImportService
                     continue;
                 }
 
-                if (empty(array_filter($row))) {
+                if (empty(array_filter($row, fn($val) => $val !== null && trim($val) !== ''))) {
                     $rowIndex++;
                     continue;
                 }
@@ -57,6 +56,11 @@ class NilaiImportService
                 }
 
                 $username = trim($data['username'] ?? '');
+                if (empty($username)) {
+                    $rowIndex++;
+                    continue;
+                }
+
                 $peserta = Peserta::where('username', $username)->first();
 
                 if (!$peserta) {
@@ -65,16 +69,37 @@ class NilaiImportService
                     continue;
                 }
 
-                $skorTotal = floatval($data['skor_total'] ?? 0);
-                $peringkat = !empty($data['peringkat']) ? intval($data['peringkat']) : null;
-                $status = trim($data['status'] ?? 'Selesai');
+                // Parse nilai subtes yang toleran terhadap nilai kosong (null / numeric)
+                // Mendukung format subtes_1..4 atau nama spesifik penalaran/literasi/numerasi
+                $parseScore = function ($val) {
+                    if ($val === null || trim($val) === '') {
+                        return null;
+                    }
+                    return is_numeric(trim($val)) ? floatval(trim($val)) : null;
+                };
+
+                $penalaran = $parseScore($data['subtes_1'] ?? ($data['penalaran'] ?? null));
+                $literasiIndo = $parseScore($data['subtes_2'] ?? ($data['literasi_indo'] ?? null));
+                $literasiInggris = $parseScore($data['subtes_3'] ?? ($data['literasi_inggris'] ?? null));
+                $numerasi = $parseScore($data['subtes_4'] ?? ($data['numerasi'] ?? null));
 
                 $rincianSkor = [
-                    'penalaran'        => floatval($data['penalaran'] ?? 0),
-                    'literasi_indo'    => floatval($data['literasi_indo'] ?? 0),
-                    'literasi_inggris' => floatval($data['literasi_inggris'] ?? 0),
-                    'numerasi'         => floatval($data['numerasi'] ?? 0),
+                    'penalaran'        => $penalaran,
+                    'literasi_indo'    => $literasiIndo,
+                    'literasi_inggris' => $literasiInggris,
+                    'numerasi'         => $numerasi,
                 ];
+
+                // Hitung skor total otomatis jika tidak disediakan di CSV
+                $skorTotal = null;
+                if (isset($data['skor_total']) && trim($data['skor_total']) !== '') {
+                    $skorTotal = floatval(trim($data['skor_total']));
+                } else {
+                    $validScores = array_filter([$penalaran, $literasiIndo, $literasiInggris, $numerasi], fn($s) => $s !== null);
+                    $skorTotal = count($validScores) > 0 ? array_sum($validScores) / count($validScores) : 0;
+                }
+
+                $status = !empty($data['status']) ? trim($data['status']) : ($skorTotal >= 65 ? 'Baik' : 'Cukup');
 
                 $exists = Nilai::where('peserta_id', $peserta->id)->exists();
 
@@ -82,7 +107,6 @@ class NilaiImportService
                     ['peserta_id' => $peserta->id],
                     [
                         'skor_total'   => $skorTotal,
-                        'peringkat'    => $peringkat,
                         'rincian_skor' => $rincianSkor,
                         'status'       => $status,
                     ]
@@ -102,20 +126,19 @@ class NilaiImportService
 
             return [
                 'status'  => true,
+                'message' => "Impor nilai berhasil! {$created} data baru disimpan, {$updated} data diperbarui.",
                 'created' => $created,
                 'updated' => $updated,
                 'errors'  => $errors,
-                'message' => "Proses import nilai berhasil: {$created} nilai baru, {$updated} nilai diperbarui.",
             ];
         } catch (\Throwable $e) {
             DB::rollBack();
-            Log::error('Import Nilai Exception: ' . $e->getMessage());
             return [
                 'status'  => false,
-                'message' => 'Gagal import nilai: ' . $e->getMessage(),
-                'created' => $created,
-                'updated' => $updated,
-                'errors'  => array_merge($errors, [$e->getMessage()]),
+                'message' => 'Gagal memproses file nilai CSV: ' . $e->getMessage(),
+                'created' => 0,
+                'updated' => 0,
+                'errors'  => [$e->getMessage()],
             ];
         }
     }

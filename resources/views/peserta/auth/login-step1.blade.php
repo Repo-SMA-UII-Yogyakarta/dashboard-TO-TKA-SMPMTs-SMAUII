@@ -14,7 +14,7 @@
                 <p class="text-xs text-gray-500 mt-1">Masukkan Username CBT yang telah dibagikan oleh panitia</p>
             </div>
 
-            <form action="{{ route('peserta.login.step1') }}" method="POST" class="space-y-5">
+            <form action="{{ route('login.step1') }}" method="POST" class="space-y-5">
                 @csrf
                 <div>
                     <label for="username" class="block text-sm font-semibold text-gray-700 mb-1.5">Username Akun CBT</label>

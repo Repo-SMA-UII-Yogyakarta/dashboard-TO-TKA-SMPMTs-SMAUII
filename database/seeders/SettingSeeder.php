@@ -18,5 +18,15 @@ class SettingSeeder extends Seeder
             ['key' => 'pembahasan_pdf_path'],
             ['value' => 'pembahasan/soal_pembahasan.pdf']
         );
+
+        Setting::updateOrCreate(
+            ['key' => 'nilai_published'],
+            ['value' => '1'] // Default ON agar nilai bisa dilihat bila peserta punya nilai
+        );
+
+        Setting::updateOrCreate(
+            ['key' => 'birthdate_verification_enabled'],
+            ['value' => '1'] // Default ON (2-step verification aktif)
+        );
     }
 }

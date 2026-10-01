@@ -1,3 +1,15 @@
+@php
+    $cbtUrl = !empty($peserta->link_soal) && $peserta->link_soal !== '#' ? $peserta->link_soal : 'https://to-aspdsmp.smauiiyk.sch.id/';
+    
+    // Auto build URL parameter
+    $queryParams = http_build_query([
+        'username' => $peserta->username,
+        'password' => $peserta->password,
+    ]);
+    
+    $finalCbtUrl = $cbtUrl . (str_contains($cbtUrl, '?') ? '&' : '?') . $queryParams;
+@endphp
+
 <div class="card-container border-t-4 border-uii-blue">
     <!-- Header Kartu -->
     <div class="bg-gradient-to-r from-uii-blue to-uii-blue-700 p-6 text-white rounded-t-xl">
@@ -46,18 +58,20 @@
                 </div>
             </div>
 
-            <!-- Jadwal & Lokasi -->
+            <!-- Jadwal Pelaksanaan -->
             <div class="bg-gray-50 border border-gray-200 rounded-xl p-4">
-                <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Jadwal & Ruang Ujian</h3>
+                <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Jadwal & Sesi Pelaksanaan</h3>
                 
                 <div class="space-y-3">
                     <div>
-                        <span class="text-xs text-gray-400 block">Sesi Ujian / Waktu</span>
-                        <span class="text-sm font-semibold text-gray-800">{{ $peserta->sesi_waktu ?? '-' }}</span>
+                        <span class="text-xs text-gray-400 block">Tahun / Gelombang (Batch)</span>
+                        <span class="text-sm font-semibold text-gray-800">
+                            {{ $peserta->jadwalTo ? $peserta->jadwalTo->label : 'Try Out Reguler' }}
+                        </span>
                     </div>
                     <div>
-                        <span class="text-xs text-gray-400 block">Ruangan / Tempat</span>
-                        <span class="text-sm font-semibold text-gray-800">{{ $peserta->ruangan ?? 'Laboratorium Komputer SMA UII' }}</span>
+                        <span class="text-xs text-gray-400 block">Sesi Ujian / Waktu</span>
+                        <span class="text-sm font-semibold text-gray-800">{{ $peserta->sesi_waktu ?? '-' }}</span>
                     </div>
                 </div>
             </div>
@@ -65,17 +79,16 @@
 
         <!-- Tombol Aksi -->
         <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-4 border-t border-gray-100">
-            <a href="{{ route('peserta.kartu.print') }}" target="_blank" class="w-full sm:w-auto btn-success text-sm py-2.5 px-4 shadow">
+            <a href="{{ route('kartu.print') }}" target="_blank" class="w-full sm:w-auto btn-success text-sm py-2.5 px-4 shadow">
                 <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                 Download / Cetak Kartu
             </a>
 
-            @if(!empty($peserta->link_soal) && $peserta->link_soal !== '#')
-                <a href="{{ $peserta->link_soal }}" target="_blank" class="w-full sm:w-auto btn-primary text-sm py-2.5 px-4 shadow">
-                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                    Buka Link Ujian CBT
-                </a>
-            @endif
+            <!-- Tombol Link CBT Auto-Redirect dengan query params -->
+            <a href="{{ $finalCbtUrl }}" target="_blank" class="w-full sm:w-auto inline-flex items-center justify-center bg-[#2E3291] text-white font-semibold py-2.5 px-5 rounded-md shadow-md hover:bg-opacity-90 transition duration-300 text-sm">
+                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                Menuju Link CBT
+            </a>
         </div>
     </div>
 </div>

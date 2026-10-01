@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Peserta\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\Peserta;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
@@ -16,14 +17,14 @@ class PesertaAuthController extends Controller
     public function showLogin()
     {
         if (Auth::guard('peserta')->check()) {
-            return redirect()->route('peserta.dashboard');
+            return redirect()->route('dashboard');
         }
 
         return view('peserta.auth.login-step1');
     }
 
     /**
-     * Proses Step 1: Cek Username
+     * Proses Step 1: Cek Username (Mendukung Toggle Verifikasi Tanggal Lahir)
      */
     public function checkUsername(Request $request)
     {
@@ -40,10 +41,21 @@ class PesertaAuthController extends Controller
             return back()->withInput()->with('error', 'Username Anda tidak ditemukan dalam server, silakan hubungi admin yang bertugas.');
         }
 
+        // Cek Sakelar Toggle Verifikasi Tanggal Lahir
+        $birthVerificationSetting = Setting::get('birthdate_verification_enabled', '1');
+        $isBirthdateRequired = ($birthVerificationSetting === '1' || $birthVerificationSetting === 'true');
+
+        if (!$isBirthdateRequired) {
+            // Langsung login tanpa Step 2
+            Auth::guard('peserta')->login($peserta);
+            $request->session()->regenerate();
+            return redirect()->route('dashboard')->with('success', "Selamat datang, {$peserta->nama}!");
+        }
+
         // Simpan username di session sementara untuk konfirmasi step 2
         session(['pre_auth_username' => $peserta->username]);
 
-        return redirect()->route('peserta.login.confirm');
+        return redirect()->route('login.confirm');
     }
 
     /**
@@ -52,17 +64,17 @@ class PesertaAuthController extends Controller
     public function showConfirm()
     {
         if (Auth::guard('peserta')->check()) {
-            return redirect()->route('peserta.dashboard');
+            return redirect()->route('dashboard');
         }
 
         $username = session('pre_auth_username');
         if (!$username) {
-            return redirect()->route('peserta.login');
+            return redirect()->route('login');
         }
 
         $peserta = Peserta::where('username', $username)->first();
         if (!$peserta) {
-            return redirect()->route('peserta.login');
+            return redirect()->route('login');
         }
 
         // Sensor nama untuk privasi (contoh: "Ahmad Rifai" -> "Ahmad R****")
@@ -86,16 +98,16 @@ class PesertaAuthController extends Controller
 
         $username = session('pre_auth_username');
         if (!$username) {
-            return redirect()->route('peserta.login')->with('error', 'Sesi verifikasi kadaluarsa. Silakan ulangi dari awal.');
+            return redirect()->route('login')->with('error', 'Sesi verifikasi kadaluarsa. Silakan ulangi dari awal.');
         }
 
         $peserta = Peserta::where('username', $username)->first();
         if (!$peserta) {
-            return redirect()->route('peserta.login')->with('error', 'Data peserta tidak valid.');
+            return redirect()->route('login')->with('error', 'Data peserta tidak valid.');
         }
 
         $inputDate = Carbon::parse($request->input('tanggal_lahir'))->format('Y-m-d');
-        $dbDate = Carbon::parse($peserta->tanggal_lahir)->format('Y-m-d');
+        $dbDate = $peserta->tanggal_lahir ? Carbon::parse($peserta->tanggal_lahir)->format('Y-m-d') : null;
 
         if ($inputDate !== $dbDate) {
             return back()->with('error', 'Tanggal lahir verifikasi salah. Pastikan tanggal, bulan, dan tahun sudah sesuai.');
@@ -106,7 +118,7 @@ class PesertaAuthController extends Controller
         session()->forget('pre_auth_username');
         $request->session()->regenerate();
 
-        return redirect()->route('peserta.dashboard')->with('success', "Selamat datang, {$peserta->nama}!");
+        return redirect()->route('dashboard')->with('success', "Selamat datang, {$peserta->nama}!");
     }
 
     /**
@@ -118,6 +130,6 @@ class PesertaAuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('peserta.login')->with('success', 'Anda telah berhasil logout.');
+        return redirect()->route('login')->with('success', 'Anda telah berhasil logout.');
     }
 }
