@@ -1,4 +1,5 @@
 # 🎓 Sistem Informasi Cek Kartu & Nilai TO TKA SMP/MTs - SMA UII Yogyakarta
+**(Versi 3.0 — Rilis Oktober 2026)**
 
 Sistem portal responsive berbasis web untuk manajemen dan pengecekan Kartu Ujian Computer-Based Test (CBT), transkrip nilai Try Out (TO) Tes Kemampuan Akademik (TKA) jenjang SMP/MTs, serta distribusi dokumen pembahasan soal di lingkungan **SMA UII Yogyakarta**.
 
@@ -6,27 +7,30 @@ Dikembangkan dengan filosofi **Antigravity Vibe Coding** — mengedepankan perfo
 
 ---
 
-## 🌟 Fitur Utama
+## 🌟 Fitur Utama (V3)
 
 ### 1. Modul Peserta Ujian (Portal Siswa)
 - **Akses Langsung Tanpa Prefix:** Siswa mengakses portal langsung dari root domain (`/`).
 - **Two-Step Verification:** Akses cepat menggunakan Username Akun CBT dilanjutkan verifikasi Tanggal Lahir (dengan fitur proteksi privasi sensor nama).
-- **Kartu Peserta Siap Cetak (Print-Friendly):** Rincian nomor peserta, sesi, password, dan tombol langsung terintegrasi ke CBT dengan auto-generate parameter query string.
-- **Transkrip Nilai Berkondisi (Dual-Lock Protection):** Tampilan nilai individual per subtes (Penalaran Umum, Literasi B. Indonesia, Literasi B. Inggris, dan Numerasi) yang hanya terbuka jika telah dirilis admin dan peserta memiliki data nilai.
-- **Download Pembahasan PDF Aman:** Unduhan PDF terkunci secara dinamis via sakelar kontrol admin dan verifikasi ketersediaan fisik file.
+- **Kartu Peserta Siap Cetak (Print-Friendly):** Rincian nomor peserta, sesi, username/password, Link Portal CBT (asal), dan tombol **Menuju CBT** dengan auto-fill parameter `?username=...&password=...`.
+- **Dual-Lock Protection pada Nilai & Pembahasan:** Kontrol visibilitas dilakukan **per-Batch**, bukan lagi hanya lewat sakelar global. Nilai dan Pembahasan hanya muncul jika admin telah mengaktifkan sakelar di Jadwal TO terkait **dan** data aktualnya tersedia.
+- **Download Pembahasan PDF Aman:** Unduhan PDF terkunci secara dinamis via sakelar kontrol per-batch jadwal dan verifikasi ketersediaan fisik file.
 
 ### 2. Modul Administrator (Panel Manajemen)
 - **Multi-Guard Authentication:** Sesi otentikasi admin terisolasi penuh dari peserta di URL `/admin/login`.
-- **Master Jadwal & Batch TO:** Pengelolaan multi-jadwal Try Out (Tahun, Batch/Gelombang, dan Keterangan).
-- **Manajemen Peserta & Bulk Upsert:** 
-  - Filter data peserta per jadwal dan combobox dinamis sekolah asal.
-  - Pagination 10 data per halaman dengan opsi *Tampilkan Semua*.
-  - Import CSV dengan mekanisme Upsert (`updateOrCreate`), sanitasi otomatis huruf kapital (`strtoupper` & `trim`), serta auto-fill URL CBT.
+- **Master Jadwal & Batch TO (Diperluas V3):** Setiap Jadwal TO kini menyimpan:
+  - **Link Portal CBT Asal** (`link_cbt_asal`): dicetak pada kartu ujian.
+  - **Link CBT Direct** (`link_cbt_direct`): digunakan untuk tombol auto-login peserta (parameter username & password otomatis ditambahkan).
+  - **Sakelar Visibilitas Nilai per-Batch** (`is_nilai_active`) + **jadwal rilis otomatis** (`nilai_released_at`).
+  - **Sakelar Visibilitas Pembahasan per-Batch** (`is_pembahasan_active`) + **jadwal rilis otomatis** (`pembahasan_released_at`).
+- **Tabel Jadwal Diperluas:** Menampilkan kolom **ID Jadwal**, status rilis **Nilai**, dan status rilis **Pembahasan** secara langsung di tabel daftar.
+- **Manajemen Peserta & Bulk Upsert:**
+  - Filter berjenjang: Tahun Ajaran → Batch → Sekolah Asal (Cascading Filter).
+  - Import CSV Peserta dengan mekanisme `updateOrCreate` (upsert) berbasis kolom `username`.
   - Multi-select checkbox untuk Bulk Delete.
-- **Manajemen & Generator Template Nilai Dinamis:**
-  - Download template CSV nilai dinamis yang otomatis terisi daftar peserta per Batch.
-  - Import nilai massal yang toleran terhadap nilai kosong/null.
-- **Pusat Pengaturan Global:** Sakelar visibilitas nilai, sakelar verifikasi tanggal lahir, dan sakelar file pembahasan.
+- **Manajemen Nilai (Format V3):**
+  - Template CSV nilai standar format baru tanpa kolom `skor_total` maupun `status`.
+  - Import nilai massal toleran terhadap nilai kosong/null; tidak ada kalkulasi total otomatis.
 
 ---
 
@@ -40,6 +44,22 @@ Dikembangkan dengan filosofi **Antigravity Vibe Coding** — mengedepankan perfo
   - `uii-bg`: `#F4F6F9`
 - **Branding Assets:** Logo resmi SMA UII (`logo-sma-uii.png`) terintegrasi pada seluruh header dan kartu peserta.
 - **Workflow & Mindset:** Antigravity Vibe Coding.
+
+---
+
+## 📐 Struktur Format CSV (V3)
+
+### Format CSV Peserta
+```
+username,password,nama,sekolah_asal,tanggal_lahir,sesi_waktu,nomor_peserta,id_jadwal_to
+```
+> Format `tanggal_lahir` wajib **YYYY-MM-DD** (contoh: `2011-04-15`). Kolom `id_jadwal_to` adalah Foreign Key ke ID di tabel `jadwal_tos` — gunakan angka ID yang tertera di kolom paling kiri tabel Master Jadwal Admin.
+
+### Format CSV Nilai (V3)
+```
+username,subtes_1,subtes_2,subtes_3,subtes_4
+```
+> `subtes_1` = Penalaran Umum, `subtes_2` = Literasi B. Indonesia, `subtes_3` = Literasi B. Inggris, `subtes_4` = Numerasi. Kolom nilai boleh dikosongkan; nilai `null` akan disimpan aman tanpa error dan tanpa kalkulasi total.
 
 ---
 
@@ -103,9 +123,9 @@ Akses portal melalui browser:
 
 ## 📚 Dokumentasi Tambahan
 
-- **[Manual Book Peserta](file:///d:/FILE%20HANIF/SMA%20UII/Project/TKA%20SMP/Manual_Book_Peserta.md):** Petunjuk langkah demi langkah bagi peserta untuk verifikasi login, cek jadwal, cetak kartu, dan melihat nilai.
-- **[Manual Book Admin](file:///d:/FILE%20HANIF/SMA%20UII/Project/TKA%20SMP/Manual_Book_Admin.md):** Panduan operasional bagi panitia/admin untuk mengelola master jadwal, peserta, import CSV, dan pengumuman nilai.
-- **[Issue & Perbaikan Terencana](file:///d:/FILE%20HANIF/SMA%20UII/Project/TKA%20SMP/Issue-Perbaikan.md):** Roadmap dan checklist perbaikan teknis sistem.
+- **[Manual Book Peserta](Manual_Book_Peserta.md):** Petunjuk langkah demi langkah bagi peserta untuk verifikasi login, cek jadwal, cetak kartu, dan melihat nilai.
+- **[Manual Book Admin](Manual_Book_Admin.md):** Panduan operasional bagi panitia/admin untuk mengelola master jadwal, peserta, import CSV, dan pengumuman nilai per-batch.
+- **[Issue & Perbaikan V3](Issue-Perbaikan-V3.md):** Roadmap dan checklist perbaikan teknis sistem versi 3.
 
 ---
 

@@ -90,25 +90,12 @@ class NilaiImportService
                     'numerasi'         => $numerasi,
                 ];
 
-                // Hitung skor total otomatis jika tidak disediakan di CSV
-                $skorTotal = null;
-                if (isset($data['skor_total']) && trim($data['skor_total']) !== '') {
-                    $skorTotal = floatval(trim($data['skor_total']));
-                } else {
-                    $validScores = array_filter([$penalaran, $literasiIndo, $literasiInggris, $numerasi], fn($s) => $s !== null);
-                    $skorTotal = count($validScores) > 0 ? array_sum($validScores) / count($validScores) : 0;
-                }
-
-                $status = !empty($data['status']) ? trim($data['status']) : ($skorTotal >= 65 ? 'Baik' : 'Cukup');
-
                 $exists = Nilai::where('peserta_id', $peserta->id)->exists();
 
                 Nilai::updateOrCreate(
                     ['peserta_id' => $peserta->id],
                     [
-                        'skor_total'   => $skorTotal,
                         'rincian_skor' => $rincianSkor,
-                        'status'       => $status,
                     ]
                 );
 

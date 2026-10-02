@@ -12,13 +12,10 @@ class Nilai extends Model
 
     protected $fillable = [
         'peserta_id',
-        'skor_total',
         'rincian_skor',
-        'status',
     ];
 
     protected $casts = [
-        'skor_total'   => 'float',
         'rincian_skor' => 'array',
     ];
 

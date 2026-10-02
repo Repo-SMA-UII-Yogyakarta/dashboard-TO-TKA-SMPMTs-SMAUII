@@ -98,7 +98,7 @@
                         <td class="p-3 text-gray-600">{{ $p->sesi_waktu ?? '-' }}</td>
                         <td class="p-3 text-center">
                             @if($p->nilai)
-                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-green-100 text-green-800">Skor: {{ $p->nilai->skor_total }}</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-green-100 text-green-800">Sudah Ada</span>
                             @else
                                 <span class="px-2 py-0.5 rounded text-[10px] font-medium bg-gray-100 text-gray-500">Belum Ada</span>
                             @endif

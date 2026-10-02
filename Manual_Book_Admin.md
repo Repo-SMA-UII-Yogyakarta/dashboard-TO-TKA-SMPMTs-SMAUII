@@ -1,7 +1,8 @@
 # 📕 Buku Panduan Administrator (Manual Book Admin)
 ## Sistem Informasi Manajemen & Dashboard TO TKA SMP/MTs - SMA UII Yogyakarta
+**(Versi 3.0 — Rilis Oktober 2026)**
 
-Buku panduan ini diperuntukkan bagi Administrator dan Panitia Try Out Tes Kemampuan Akademik (TKA) SMA UII Yogyakarta untuk mengelola seluruh aspek operasional sistem: Master Jadwal, Akun Peserta, Pengecekan Nilai, Distribusi Pembahasan, dan Sakelar Global Aplikasi.
+Buku panduan ini diperuntukkan bagi Administrator dan Panitia Try Out Tes Kemampuan Akademik (TKA) SMA UII Yogyakarta untuk mengelola seluruh aspek operasional sistem: Master Jadwal, Akun Peserta, Pengecekan Nilai, Distribusi Pembahasan, dan Kontrol Visibilitas per-Batch.
 
 ---
 
@@ -16,51 +17,83 @@ Sistem menggunakan **Multi-Guard Authentication** yang terisolasi penuh dari ses
 
 ---
 
-## 🗓️ 2. Manajemen Master Jadwal & Batch Ujian
+## 🗓️ 2. Manajemen Master Jadwal & Batch Ujian (V3)
 
-Menu **Jadwal TO** digunakan untuk membuat dan mengatur periode pelaksanaan ujian (Tahun Ajaran, Gelombang/Batch, dan Keterangan Pelaksanaan).
+Menu **Jadwal TO** digunakan untuk membuat dan mengatur periode pelaksanaan ujian. Di V3, setiap Jadwal TO memuat lebih banyak konfigurasi teknis.
+
+### A. Membuat / Mengedit Jadwal TO
 
 1. Buka menu **Jadwal TO** di navigasi utama.
-2. Klik tombol **"Tambah Jadwal / Batch"**.
-3. Isi parameter:
+2. Klik tombol **"Tambah Jadwal / Batch"** (atau **Edit** pada jadwal yang ada).
+3. Isi parameter wajib:
    - **Tahun Ajaran:** Contoh `2026/2027`.
    - **Batch / Gelombang:** Contoh `Batch 1` atau `Gelombang Susulan`.
    - **Nama Sesi:** Contoh `Try Out Akbar SMP/MTs Se-DIY`.
    - **Tanggal Pelaksanaan:** Tanggal diselenggarakannya try out.
-   - **Keterangan:** Informasi teknis tambahan.
-   - **Status Aktif:** Centang kotak agar jadwal muncul dalam opsi pendaftaran dan filter.
-4. Klik **Simpan Jadwal**.
+   - **Status Aktif:** Centang kotak agar jadwal muncul dalam opsi filter.
+4. Isi parameter CBT:
+   - **Link Portal CBT (Asal):** URL portal utama CBT — contoh `https://to-aspdsmp.smauiiyk.sch.id/`. URL ini akan **dicetak** di kartu ujian peserta.
+   - **Link CBT Direct (Auto-Login):** URL dasar yang nantinya otomatis ditambahkan parameter `?username=...&password=...` saat peserta klik tombol "Menuju CBT" di dashboard. Biasanya sama dengan link asal, kecuali ada endpoint khusus.
+5. Isi kontrol visibilitas (opsional — bisa diatur kapan saja):
+   - **Visibilitas Nilai:** Toggle untuk membuka/menutup akses cek nilai. Isi *Jadwal Rilis Nilai* jika ingin jadwal rilis otomatis (nilai baru muncul setelah tanggal/jam tersebut tercapai).
+   - **Visibilitas Pembahasan:** Toggle untuk membuka/menutup unduhan PDF pembahasan. Isi *Jadwal Rilis Pembahasan* untuk rilis otomatis terjadwal.
+6. Klik **Simpan Jadwal / Simpan Perubahan**.
+
+### B. Tabel Daftar Jadwal — Kolom Baru V3
+
+Tabel Master Jadwal kini menampilkan kolom tambahan:
+
+| Kolom | Keterangan |
+|---|---|
+| **ID** | Nomor ID unik jadwal — digunakan sebagai referensi di kolom `id_jadwal_to` pada CSV import peserta |
+| **Nilai** | Lencana **Rilis** (hijau) jika nilai sudah dibuka untuk batch ini, atau **Tutup** (abu) jika belum |
+| **Pembahasan** | Lencana **Rilis** (hijau) jika pembahasan sudah bisa diunduh, atau **Tutup** (abu) jika belum |
+
+> **Catatan Penting:** Kolom ID wajib dicatat oleh panitia untuk dimasukkan ke dalam kolom `id_jadwal_to` pada file CSV Import Peserta.
 
 ---
 
-## 👥 3. Manajemen Data Peserta & Import Massal (CSV Upsert)
+## 👥 3. Manajemen Data Peserta & Import Massal (V3)
 
-### A. Fitur Filter Dinamis & Tampilan Data
-- **Pencarian Real-time:** Kotak pencarian mendukung nama siswa, username, dan nomor peserta.
-- **Filter Berdasarkan Jadwal / Batch:** Memilih batch tertentu akan otomatis menyaring daftar peserta.
-- **Combobox Dinamis Sekolah Asal:** Dropdown sekolah terhubung secara AJAX dengan jadwal terpilih, sehingga hanya menampilkan daftar sekolah yang relevan pada batch tersebut.
-- **Pagination Fleksibel:** Secara default sistem menampilkan **10 peserta per halaman** dengan opsi link **"Tampilkan Semua"** untuk kemudahan audit data skala besar.
+### A. Fitur Filter Berjenjang (Cascading Filter)
 
-### B. Format File CSV Peserta & Mekanisme Upsert
-Sistem menggunakan teknik **Bulk Upsert (`updateOrCreate`)**:
-- Kolom unik utama: `username`.
-- Nama peserta dan asal sekolah otomatis disanitasi menggunakan huruf kapital (`strtoupper` dan `trim`).
-- Link soal CBT otomatis terisi ke default `https://to-aspdsmp.smauiiyk.sch.id/` jika kolom dibiarkan kosong.
+Filter data peserta kini menggunakan sistem bertingkat:
+1. **Tahun Ajaran** → Memfilter daftar Batch yang tersedia.
+2. **Batch / Gelombang** → Memfilter daftar Sekolah Asal yang relevan pada batch tersebut (via AJAX dinamis).
+3. **Sekolah Asal** → Menampilkan peserta spesifik dari sekolah tersebut.
 
-**Format Header CSV Peserta (Wajib sama persis):**
+Setiap perubahan seleksi akan otomatis me-reload dropdown di bawahnya.
+
+### B. Format File CSV Peserta (V3) & Mekanisme Upsert
+
+Sistem menggunakan teknik **Bulk Upsert (`updateOrCreate`)** berbasis kolom `username`:
+
+**Header CSV Wajib (Format V3):**
 ```csv
-username,password,nama,sekolah_asal,tanggal_lahir,sesi_waktu,link_soal,nomor_peserta
+username,password,nama,sekolah_asal,tanggal_lahir,sesi_waktu,nomor_peserta,id_jadwal_to
 ```
 
 **Contoh Isi Baris CSV:**
 ```csv
-username,password,nama,sekolah_asal,tanggal_lahir,sesi_waktu,link_soal,nomor_peserta
-2026001,rahasia123,Muhammad Fikri Saputra,SMP Negeri 1 Sleman,2011-04-15,Sesi 1 (08.00-10.00),https://to-aspdsmp.smauiiyk.sch.id/,TKA-2026-001
-2026002,pass456,Aisyah Putri Maharani,MTsN 1 Yogyakarta,2011-08-22,Sesi 2 (10.30-12.30),https://to-aspdsmp.smauiiyk.sch.id/,TKA-2026-002
+username,password,nama,sekolah_asal,tanggal_lahir,sesi_waktu,nomor_peserta,id_jadwal_to
+2026001,rahasia123,Muhammad Fikri Saputra,SMP Negeri 1 Sleman,2011-04-15,Sesi 1 (08.00-10.00),TKA-2026-001,3
+2026002,pass456,Aisyah Putri Maharani,MTsN 1 Yogyakarta,2011-08-22,Sesi 2 (10.30-12.30),TKA-2026-002,3
 ```
 
-> [!WARNING]
-> **Format Kolom Tanggal Lahir Wajib:** `YYYY-MM-DD` (contoh: `2011-04-15`).
+**Aturan Format CSV Peserta:**
+
+| Kolom | Wajib | Keterangan |
+|---|---|---|
+| `username` | ✅ | Nomor CBT unik peserta. Digunakan sebagai kunci upsert. |
+| `password` | ✅ | Password akun CBT peserta. |
+| `nama` | ✅ | Nama lengkap (otomatis dikonversi ke HURUF KAPITAL). |
+| `sekolah_asal` | ✅ | Nama sekolah asal (otomatis dikonversi ke HURUF KAPITAL). |
+| `tanggal_lahir` | ✅ | Format **YYYY-MM-DD** (contoh: `2011-04-15`). Wajib tepat! |
+| `sesi_waktu` | ❌ | Contoh: `Sesi 1 (08.00-10.00)`. Bisa dikosongkan. |
+| `nomor_peserta` | ❌ | Nomor resmi peserta, contoh: `TKA-2026-001`. |
+| `id_jadwal_to` | ✅ | **Angka ID** dari kolom paling kiri tabel Master Jadwal Admin. |
+
+> **Perubahan dari V2:** Kolom `link_soal` telah **dihapus** dari format CSV. Link CBT kini diatur secara terpusat di Master Jadwal TO (kolom `link_cbt_asal` & `link_cbt_direct`).
 
 ### C. Hapus Massal (Bulk Delete)
 1. Centang baris peserta yang ingin dihapus, atau centang kotak **Select All** di pojok kiri atas tabel.
@@ -69,52 +102,83 @@ username,password,nama,sekolah_asal,tanggal_lahir,sesi_waktu,link_soal,nomor_pes
 
 ---
 
-## 📈 4. Manajemen Nilai & Generator Template Dinamis
+## 📈 4. Manajemen Nilai (Format V3)
 
 Menu **Nilai Ujian** berfungsi untuk memuat transkrip perolehan nilai subtes dari sistem CBT ke portal siswa.
 
-### A. Download Template CSV Dinamis per Batch
-Panitia tidak perlu menyusun file Excel/CSV secara manual:
-1. Klik tombol **"Import Nilai (CSV)"**.
-2. Pada boks biru di dalam modal, pilih **Batch / Gelombang** yang diinginkan.
-3. Klik **"Unduh CSV"**.
-4. File CSV yang diunduh sudah otomatis terisi nomor `username` dan `nama` seluruh siswa di batch tersebut, dengan kolom nilai subtes yang siap diisi.
+### A. Download Template CSV Nilai
 
-### B. Format Kolom CSV Nilai & Toleransi Nilai Null
-Sistem mendukung nilai kosong/null jika ada peserta yang absen atau belum menyelesaikan ujian.
+1. Klik tombol **"Import Nilai (CSV)"** di halaman Nilai Ujian.
+2. Klik link **"Download Template CSV Nilai (Format V3)"**.
+3. File CSV yang diunduh sudah otomatis terisi kolom `username` seluruh peserta terdaftar dengan kolom nilai yang siap diisi.
 
-**Format Header Kolom:**
+### B. Format CSV Nilai (V3)
+
+**Header CSV:**
 ```csv
-username,nama,subtes_1,subtes_2,subtes_3,subtes_4,skor_total,status
+username,subtes_1,subtes_2,subtes_3,subtes_4
 ```
-*(Keterangan: `subtes_1` = Penalaran Umum, `subtes_2` = Literasi B. Indonesia, `subtes_3` = Literasi B. Inggris, `subtes_4` = Numerasi).*
 
-**Contoh Baris:**
+**Keterangan Kolom:**
+
+| Kolom | Subtes |
+|---|---|
+| `subtes_1` | Penalaran Umum |
+| `subtes_2` | Literasi Bahasa Indonesia |
+| `subtes_3` | Literasi Bahasa Inggris |
+| `subtes_4` | Numerasi (Matematika) |
+
+**Contoh Isi:**
 ```csv
-username,nama,subtes_1,subtes_2,subtes_3,subtes_4,skor_total,status
-2026001,AHMAD RIFAI SAPUTRA,90,85,92,87,88.50,Sangat Baik
-2026002,SITI NURHALIZA,,,,,Selesai
+username,subtes_1,subtes_2,subtes_3,subtes_4
+2026001,90,85,92,87
+2026002,,,78,
 ```
-*(Baris kedua memiliki nilai subtes kosong dan akan tetap tersimpan aman tanpa menghasilkan error).*
+
+> **Perubahan dari V2:** Kolom `nama`, `skor_total`, dan `status` telah **dihapus** dari format CSV Nilai. Sistem tidak lagi melakukan kalkulasi total/status secara otomatis. Nilai kosong (null) disimpan aman.
+
+### C. Import Nilai
+
+1. Pilih file CSV yang sudah diisi.
+2. Klik **"Unggah & Simpan Nilai"**.
+3. Sistem akan mencocokkan baris berdasarkan kolom `username` dan melakukan upsert (`updateOrCreate`) secara otomatis.
 
 ---
 
-## ⚙️ 5. Pusat Pengaturan Sistem Global (Settings)
+## ⚙️ 5. Kontrol Visibilitas Per-Batch (V3)
 
-Menu **Pengaturan** menyediakan sakelar instan untuk kendali penuh aplikasi:
+Sejak V3, visibilitas nilai dan pembahasan **dikontrol per Batch Jadwal TO**, bukan lewat sakelar global semata.
 
-### 1. Sakelar Pengumuman Nilai:
-- **ON:** Peserta yang login dapat melihat transkrip nilai jika data nilainya telah diimpor.
-- **OFF:** Seluruh peserta akan melihat pesan *"Pengumuman Nilai Belum Dibuka"*, berguna selama masa rekap dan audit skor.
+### Cara Mengaktifkan Nilai untuk Satu Batch:
+1. Buka menu **Jadwal TO**.
+2. Klik **Edit** pada batch yang nilai-nya ingin dirilis.
+3. Aktifkan toggle **"Visibilitas Pengumuman Nilai"**.
+4. Opsional: Isi **"Jadwal Rilis Nilai"** (datetime) untuk rilis otomatis terjadwal.
+5. Klik **Simpan Perubahan**.
 
-### 2. Sakelar Verifikasi Tanggal Lahir (1-Step vs 2-Step):
-- **2-Step (ON):** Peserta harus mencocokkan tanggal lahir setelah mengisi username (keamanan maksimal).
-- **1-Step (OFF):** Peserta langsung masuk ke dashboard hanya dengan menginput username CBT (sangat berguna jika terjadi antrean panitia atau banyak siswa lupa tanggal lahir saat hari-H).
+### Logika Prioritas Visibilitas:
+- Peserta yang terdaftar di suatu Batch hanya bisa melihat nilai **jika** toggle `is_nilai_active` pada Jadwal-nya aktif **DAN** (jika diisi) tanggal rilis sudah terlewati.
+- Peserta yang **tidak** terdaftar di Batch manapun menggunakan sakelar global di Pengaturan sebagai fallback.
+- Hal yang sama berlaku untuk Pembahasan.
 
 ---
 
 ## 📑 6. Distribusi Pembahasan PDF
 
-1. Buka menu **File Pembahasan**.
+1. Buka menu **File Pembahasan** di Pengaturan.
 2. Unggah file materi solusi dalam format PDF (maksimal 25MB).
-3. Setelah status penyimpanan bertanda hijau (*File Terdeteksi*), klik sakelar **"Hidupkan Akses Pembahasan (ON)"** agar tombol download di dashboard siswa aktif.
+3. Setelah status penyimpanan bertanda hijau (*File Terdeteksi*), aktifkan toggle **"Visibilitas Unduh Pembahasan"** pada Jadwal TO terkait agar tombol download di dashboard siswa aktif untuk batch tersebut.
+
+---
+
+## 🗂️ Lampiran: Ringkasan Perubahan Format CSV V2 → V3
+
+| Aspek | Format V2 | Format V3 |
+|---|---|---|
+| **CSV Peserta** — Kolom Batch | Dropdown global di UI import | Kolom `id_jadwal_to` langsung di CSV |
+| **CSV Peserta** — Link Soal | Kolom `link_soal` di CSV | Dihapus; link diatur di Master Jadwal |
+| **CSV Nilai** — Header | `username,nama,subtes_1..4,skor_total,status` | `username,subtes_1,subtes_2,subtes_3,subtes_4` |
+| **CSV Nilai** — Template Dinamis | Dropdown Batch di modal import | Link download tunggal (template isi semua peserta) |
+| **Visibilitas Nilai** | Sakelar global di Pengaturan | Toggle per-Batch di form Jadwal TO |
+| **Visibilitas Pembahasan** | Sakelar global di Pengaturan | Toggle per-Batch di form Jadwal TO |
+| **Link CBT** | Satu kolom `link_soal` di data peserta | `link_cbt_asal` (kartu cetak) + `link_cbt_direct` (auto-login) di Jadwal TO |

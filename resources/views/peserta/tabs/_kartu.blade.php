@@ -1,13 +1,6 @@
 @php
-    $cbtUrl = !empty($peserta->link_soal) && $peserta->link_soal !== '#' ? $peserta->link_soal : 'https://to-aspdsmp.smauiiyk.sch.id/';
-    
-    // Auto build URL parameter
-    $queryParams = http_build_query([
-        'username' => $peserta->username,
-        'password' => $peserta->password,
-    ]);
-    
-    $finalCbtUrl = $cbtUrl . (str_contains($cbtUrl, '?') ? '&' : '?') . $queryParams;
+    $cbtDirect = $peserta->jadwalTo->link_cbt_direct ?? ($peserta->jadwalTo->link_cbt_asal ?? '#');
+    $cbtHref = $cbtDirect !== '#' ? "{$cbtDirect}" . (str_contains($cbtDirect, '?') ? '&' : '?') . "username=" . urlencode($peserta->username) . "&password=" . urlencode($peserta->password) : '#';
 @endphp
 
 <div class="card-container border-t-4 border-uii-blue">
@@ -85,7 +78,7 @@
             </a>
 
             <!-- Tombol Link CBT Auto-Redirect dengan query params -->
-            <a href="{{ $finalCbtUrl }}" target="_blank" class="w-full sm:w-auto inline-flex items-center justify-center bg-[#2E3291] text-white font-semibold py-2.5 px-5 rounded-md shadow-md hover:bg-opacity-90 transition duration-300 text-sm">
+            <a href="{{ $cbtHref }}" target="_blank" class="w-full sm:w-auto inline-flex items-center justify-center bg-[#2E3291] text-white font-semibold py-2.5 px-5 rounded-md shadow-md hover:bg-opacity-90 transition duration-300 text-sm">
                 <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                 Menuju Link CBT
             </a>

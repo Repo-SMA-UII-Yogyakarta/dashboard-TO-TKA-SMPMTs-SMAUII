@@ -1,13 +1,16 @@
 @php
-    $cbtUrl = !empty($peserta->link_soal) && $peserta->link_soal !== '#' ? $peserta->link_soal : 'https://to-aspdsmp.smauiiyk.sch.id/';
+    $cbtAsal = $peserta->jadwalTo->link_cbt_asal ?? null;
+    $cbtDirect = $peserta->jadwalTo->link_cbt_direct ?? $cbtAsal;
     
-    // Auto build URL parameter
-    $queryParams = http_build_query([
-        'username' => $peserta->username,
-        'password' => $peserta->password,
-    ]);
-    
-    $finalCbtUrl = $cbtUrl . (str_contains($cbtUrl, '?') ? '&' : '?') . $queryParams;
+    if (!empty($cbtDirect) && $cbtDirect !== '#') {
+        $queryParams = http_build_query([
+            'username' => $peserta->username,
+            'password' => $peserta->password,
+        ]);
+        $finalCbtUrl = $cbtDirect . (str_contains($cbtDirect, '?') ? '&' : '?') . $queryParams;
+    } else {
+        $finalCbtUrl = '#';
+    }
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -118,7 +121,7 @@
                     </div>
                 </div>
                 <div class="mt-3 pt-2.5 border-t border-blue-100 flex items-center justify-between text-xs font-sans text-gray-500">
-                    <span>Link Portal CBT: <strong class="text-uii-blue">{{ $cbtUrl }}</strong></span>
+                    <span>Link Portal CBT: <strong class="text-uii-blue">{{ $peserta->jadwalTo->link_cbt_asal ?? 'Link belum tersedia' }}</strong></span>
                 </div>
             </div>
 

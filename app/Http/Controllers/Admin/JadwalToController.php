@@ -31,15 +31,23 @@ class JadwalToController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'tahun'               => 'required|string|max:20',
-            'batch'               => 'required|string|max:50',
-            'nama_sesi'           => 'nullable|string|max:255',
-            'tanggal_pelaksanaan' => 'nullable|date',
-            'keterangan'          => 'nullable|string',
-            'is_active'           => 'nullable|boolean',
+            'tahun'                  => 'required|string|max:20',
+            'batch'                  => 'required|string|max:50',
+            'nama_sesi'              => 'nullable|string|max:255',
+            'link_cbt_asal'          => 'nullable|url|max:255',
+            'link_cbt_direct'        => 'nullable|url|max:255',
+            'tanggal_pelaksanaan'    => 'nullable|date',
+            'keterangan'             => 'nullable|string',
+            'is_active'              => 'nullable|boolean',
+            'is_nilai_active'        => 'nullable|boolean',
+            'nilai_released_at'      => 'nullable|date',
+            'is_pembahasan_active'   => 'nullable|boolean',
+            'pembahasan_released_at' => 'nullable|date',
         ]);
 
         $validated['is_active'] = $request->has('is_active');
+        $validated['is_nilai_active'] = $request->has('is_nilai_active');
+        $validated['is_pembahasan_active'] = $request->has('is_pembahasan_active');
 
         JadwalTo::create($validated);
 
@@ -60,15 +68,23 @@ class JadwalToController extends Controller
     public function update(Request $request, JadwalTo $jadwal)
     {
         $validated = $request->validate([
-            'tahun'               => 'required|string|max:20',
-            'batch'               => 'required|string|max:50',
-            'nama_sesi'           => 'nullable|string|max:255',
-            'tanggal_pelaksanaan' => 'nullable|date',
-            'keterangan'          => 'nullable|string',
-            'is_active'           => 'nullable|boolean',
+            'tahun'                  => 'required|string|max:20',
+            'batch'                  => 'required|string|max:50',
+            'nama_sesi'              => 'nullable|string|max:255',
+            'link_cbt_asal'          => 'nullable|url|max:255',
+            'link_cbt_direct'        => 'nullable|url|max:255',
+            'tanggal_pelaksanaan'    => 'nullable|date',
+            'keterangan'             => 'nullable|string',
+            'is_active'              => 'nullable|boolean',
+            'is_nilai_active'        => 'nullable|boolean',
+            'nilai_released_at'      => 'nullable|date',
+            'is_pembahasan_active'   => 'nullable|boolean',
+            'pembahasan_released_at' => 'nullable|date',
         ]);
 
         $validated['is_active'] = $request->has('is_active');
+        $validated['is_nilai_active'] = $request->has('is_nilai_active');
+        $validated['is_pembahasan_active'] = $request->has('is_pembahasan_active');
 
         $jadwal->update($validated);
 

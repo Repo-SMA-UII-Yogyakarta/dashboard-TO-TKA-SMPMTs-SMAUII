@@ -60,8 +60,6 @@
                         <th class="p-3.5 text-center">Lit. Indo</th>
                         <th class="p-3.5 text-center">Lit. Inggris</th>
                         <th class="p-3.5 text-center">Numerasi</th>
-                        <th class="p-3.5 text-center">Skor Total</th>
-                        <th class="p-3.5 text-center">Status</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -77,18 +75,10 @@
                         <td class="p-3.5 text-center font-mono">{{ $item->rincian_skor['literasi_indo'] ?? '-' }}</td>
                         <td class="p-3.5 text-center font-mono">{{ $item->rincian_skor['literasi_inggris'] ?? '-' }}</td>
                         <td class="p-3.5 text-center font-mono">{{ $item->rincian_skor['numerasi'] ?? '-' }}</td>
-                        <td class="p-3.5 text-center font-mono font-black text-sm text-uii-blue">
-                            {{ $item->skor_total !== null ? number_format($item->skor_total, 2) : '-' }}
-                        </td>
-                        <td class="p-3.5 text-center">
-                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-green-100 text-green-800">
-                                {{ $item->status ?? 'Selesai' }}
-                            </span>
-                        </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="10" class="p-8 text-center text-gray-400">
+                        <td colspan="8" class="p-8 text-center text-gray-400">
                             Belum ada data nilai ujian yang diimpor.
                         </td>
                     </tr>
@@ -111,35 +101,28 @@
             <button onclick="closeImportNilaiModal()" class="text-gray-400 hover:text-gray-600">&times;</button>
         </div>
 
-        <!-- Bagian Download Template Dinamis Berdasarkan Batch -->
-        <div class="mb-5 p-3.5 bg-blue-50/60 rounded-xl border border-blue-100">
-            <span class="text-xs font-bold text-uii-blue block mb-1">Download Template Nilai Dinamis:</span>
-            <p class="text-[11px] text-gray-500 mb-2">
-                Pilih Batch untuk mengunduh template CSV yang sudah terisi otomatis dengan nama dan username peserta di Batch tersebut:
-            </p>
-            <div class="flex items-center gap-2">
-                <select id="template-jadwal-select" class="text-xs px-2.5 py-1.5 border border-gray-300 rounded-lg flex-1 bg-white">
-                    <option value="">-- Semua Peserta Terdaftar --</option>
-                    @foreach($jadwalList as $j)
-                        <option value="{{ $j->id }}">{{ $j->label }}</option>
-                    @endforeach
-                </select>
-                <button type="button" onclick="downloadDynamicTemplate()" class="btn-primary text-xs py-1.5 px-3 whitespace-nowrap shadow-sm">
-                    Unduh CSV
-                </button>
-            </div>
+        <!-- Download Template CSV Standar -->
+        <div class="mb-4">
+            <a href="{{ route('admin.nilai.template') }}" class="text-xs text-uii-blue font-bold hover:underline inline-flex items-center gap-1">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Download Template CSV Nilai (Format V3)
+            </a>
         </div>
 
         <form action="{{ route('admin.nilai.import') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
             @csrf
             <div>
-                <p class="text-xs text-gray-600 mb-2">
-                    Unggah file CSV nilai. Nilai akan dicocokkan otomatis berdasarkan kolom <code>username</code>. Kolom nilai yang dibiarkan kosong (null) akan tetap diterima secara valid.
-                </p>
+                <!-- Format note -->
+                <div class="mb-3 p-3 bg-blue-50 border border-blue-100 rounded-lg text-xs text-blue-800">
+                    <p class="font-semibold mb-1">Struktur Kolom CSV Baru:</p>
+                    <code class="text-[11px] bg-white px-2 py-0.5 rounded border border-blue-200 block text-blue-900 overflow-x-auto">username,subtes_1,subtes_2,subtes_3,subtes_4</code>
+                    <p class="mt-1 text-[11px] text-blue-700">Pencocokan data otomatis berdasarkan <code>username</code>. Nilai yang dikosongkan akan diisi null secara aman tanpa kalkulasi total/status.</p>
+                </div>
 
-                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">File CSV Nilai:</label>
+                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Pilih File CSV Nilai:</label>
                 <input type="file" name="file_csv" accept=".csv" required
                     class="block w-full text-xs text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 p-2">
+                <span class="text-[10px] text-gray-400 mt-1 block">Maksimal ukuran file 10MB.</span>
             </div>
 
             <div class="flex items-center justify-end gap-2 pt-4 border-t border-gray-100">
@@ -157,15 +140,6 @@
 
     function closeImportNilaiModal() {
         document.getElementById('import-nilai-modal').classList.add('hidden');
-    }
-
-    function downloadDynamicTemplate() {
-        const jadwalId = document.getElementById('template-jadwal-select').value;
-        let url = "{{ route('admin.nilai.template') }}";
-        if (jadwalId) {
-            url += "?jadwal_to_id=" + encodeURIComponent(jadwalId);
-        }
-        window.location.href = url;
     }
 </script>
 @endsection

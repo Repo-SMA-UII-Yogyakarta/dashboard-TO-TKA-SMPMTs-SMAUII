@@ -16,15 +16,39 @@ class JadwalTo extends Model
         'tahun',
         'batch',
         'nama_sesi',
+        'link_cbt_asal',
+        'link_cbt_direct',
         'tanggal_pelaksanaan',
         'keterangan',
         'is_active',
+        'is_nilai_active',
+        'nilai_released_at',
+        'is_pembahasan_active',
+        'pembahasan_released_at',
     ];
 
     protected $casts = [
-        'tanggal_pelaksanaan' => 'date',
-        'is_active'           => 'boolean',
+        'tanggal_pelaksanaan'    => 'date',
+        'is_active'              => 'boolean',
+        'is_nilai_active'        => 'boolean',
+        'nilai_released_at'      => 'datetime',
+        'is_pembahasan_active'   => 'boolean',
+        'pembahasan_released_at' => 'datetime',
     ];
+
+    public function isNilaiAvailable(): bool
+    {
+        if (!$this->is_nilai_active) return false;
+        if (is_null($this->nilai_released_at)) return true;
+        return now()->greaterThanOrEqualTo($this->nilai_released_at);
+    }
+
+    public function isPembahasanAvailable(): bool
+    {
+        if (!$this->is_pembahasan_active) return false;
+        if (is_null($this->pembahasan_released_at)) return true;
+        return now()->greaterThanOrEqualTo($this->pembahasan_released_at);
+    }
 
     /**
      * Label representasi untuk dropdown (Tahun - Batch)

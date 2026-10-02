@@ -64,14 +64,20 @@ class PesertaImportService
                     continue;
                 }
 
-                // Normalisasi tanggal lahir
+                // Normalisasi tanggal lahir (dukung d-m-Y sesuai spesifikasi V3 dan Y-m-d)
                 $tanggalLahirRaw = trim($data['tanggal_lahir'] ?? '');
                 $tanggalLahir = null;
                 if (!empty($tanggalLahirRaw)) {
                     try {
-                        $tanggalLahir = Carbon::parse($tanggalLahirRaw)->format('Y-m-d');
+                        if (preg_match('/^\d{1,2}-\d{1,2}-\d{4}$/', $tanggalLahirRaw)) {
+                            $tanggalLahir = Carbon::createFromFormat('d-m-Y', $tanggalLahirRaw)->format('Y-m-d');
+                        } elseif (preg_match('/^\d{1,2}\/\d{1,2}\/\d{4}$/', $tanggalLahirRaw)) {
+                            $tanggalLahir = Carbon::createFromFormat('d/m/Y', $tanggalLahirRaw)->format('Y-m-d');
+                        } else {
+                            $tanggalLahir = Carbon::parse($tanggalLahirRaw)->format('Y-m-d');
+                        }
                     } catch (\Exception $e) {
-                        $errors[] = "Baris {$rowIndex} ({$username}): Format tanggal lahir tidak valid '{$tanggalLahirRaw}'. Gunakan format YYYY-MM-DD.";
+                        $errors[] = "Baris {$rowIndex} ({$username}): Format tanggal lahir tidak valid '{$tanggalLahirRaw}'. Gunakan format DD-MM-YYYY.";
                         $rowIndex++;
                         continue;
                     }
@@ -89,6 +95,9 @@ class PesertaImportService
 
                 $nomorPeserta = !empty($data['nomor_peserta']) ? trim($data['nomor_peserta']) : 'TKA-' . $username;
 
+                // Ambil id_jadwal_to dari baris CSV jika ada, atau fallback ke parameter $jadwalToId
+                $rowJadwalId = !empty($data['id_jadwal_to']) ? (int)trim($data['id_jadwal_to']) : $jadwalToId;
+
                 $exists = Peserta::where('username', $username)->exists();
 
                 $updateData = [
@@ -101,8 +110,8 @@ class PesertaImportService
                     'nomor_peserta' => $nomorPeserta,
                 ];
 
-                if ($jadwalToId) {
-                    $updateData['jadwal_to_id'] = $jadwalToId;
+                if ($rowJadwalId) {
+                    $updateData['jadwal_to_id'] = $rowJadwalId;
                 }
 
                 Peserta::updateOrCreate(

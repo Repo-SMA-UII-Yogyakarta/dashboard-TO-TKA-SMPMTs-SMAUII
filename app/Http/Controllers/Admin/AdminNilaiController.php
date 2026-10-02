@@ -17,7 +17,7 @@ class AdminNilaiController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Nilai::with(['peserta.jadwalTo'])->orderByDesc('skor_total');
+        $query = Nilai::with(['peserta.jadwalTo'])->latest();
 
         if ($request->filled('jadwal_to_id')) {
             $jadwalId = $request->input('jadwal_to_id');
@@ -65,53 +65,33 @@ class AdminNilaiController extends Controller
     }
 
     /**
-     * Download Template CSV Nilai Dinamis berdasarkan Batch / Jadwal TO
+     * Download Template CSV Nilai (Format V3: username, subtes_1, subtes_2, subtes_3, subtes_4)
      */
-    public function downloadTemplate(Request $request): StreamedResponse
+    public function downloadTemplate(): StreamedResponse
     {
-        $request->validate([
-            'jadwal_to_id' => 'nullable|exists:jadwal_tos,id',
-        ]);
-
-        $jadwalId = $request->input('jadwal_to_id');
-
-        $query = Peserta::query();
-        if ($jadwalId) {
-            $query->where('jadwal_to_id', $jadwalId);
-            $fileName = 'template_nilai_batch_' . $jadwalId . '.csv';
-        } else {
-            $fileName = 'template_nilai_semua_peserta.csv';
-        }
-
-        $peserta = $query->orderBy('username')->get(['username', 'nama', 'sekolah_asal']);
-
         $headers = [
             'Content-type'        => 'text/csv',
-            'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
+            'Content-Disposition' => 'attachment; filename="template_import_nilai_tka.csv"',
             'Pragma'              => 'no-cache',
             'Cache-Control'       => 'must-revalidate, post-check=0, pre-check=0',
             'Expires'             => '0',
         ];
 
-        // Format kolom: username, nama, subtes_1, subtes_2, subtes_3, subtes_4, skor_total, status
-        $columns = ['username', 'nama', 'subtes_1', 'subtes_2', 'subtes_3', 'subtes_4', 'skor_total', 'status'];
+        // Format kolom V3: username, subtes_1, subtes_2, subtes_3, subtes_4
+        $columns = ['username', 'subtes_1', 'subtes_2', 'subtes_3', 'subtes_4'];
 
-        $callback = function() use ($peserta, $columns) {
+        $pesertas = Peserta::orderBy('username')->get(['username']);
+
+        $callback = function() use ($pesertas, $columns) {
             $file = fopen('php://output', 'w');
             fputcsv($file, $columns);
 
-            if ($peserta->isEmpty()) {
-                // Contoh dummy jika belum ada peserta
-                fputcsv($file, ['2026001', 'AHMAD RIFAI SAPUTRA', '85', '90', '78', '88', '85.25', 'Sangat Baik']);
-                fputcsv($file, ['2026002', 'SITI NURHALIZA', '', '', '', '', '', '']);
+            if ($pesertas->isEmpty()) {
+                fputcsv($file, ['2026001', '85', '90', '78', '88']);
+                fputcsv($file, ['2026002', '92', '80', '85', '90']);
             } else {
-                foreach ($peserta as $p) {
-                    $row = [
-                        $p->username,
-                        $p->nama,
-                        '', '', '', '', '', '' // Nilai kosong/null dibiarkan empty
-                    ];
-                    fputcsv($file, $row);
+                foreach ($pesertas as $p) {
+                    fputcsv($file, [$p->username, '', '', '', '']);
                 }
             }
 

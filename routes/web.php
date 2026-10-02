@@ -75,6 +75,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('/peserta-bulk-delete', [AdminPesertaController::class, 'bulkDestroy'])->name('peserta.bulk-delete');
         Route::post('/peserta/import', [AdminPesertaController::class, 'import'])->name('peserta.import');
         Route::get('/peserta/template/download', [AdminPesertaController::class, 'downloadTemplate'])->name('peserta.template');
+        Route::get('/peserta/api/batches', [AdminPesertaController::class, 'getBatchByTahun'])->name('peserta.api-batches');
         Route::get('/peserta/api/sekolah', [AdminPesertaController::class, 'getSekolahByJadwal'])->name('peserta.api-sekolah');
 
         // Manajemen Nilai

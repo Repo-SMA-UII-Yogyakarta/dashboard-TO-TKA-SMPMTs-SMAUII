@@ -13,12 +13,24 @@
         <form action="{{ route('admin.peserta.store') }}" method="POST" class="space-y-4">
             @csrf
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Dropdown 1: Tahun Pelaksanaan -->
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Jadwal / Gelombang (Batch)</label>
-                    <select name="jadwal_to_id" class="w-full text-xs px-3.5 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-uii-blue focus:outline-none">
-                        <option value="">-- Pilih Jadwal / Batch --</option>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Tahun Pelaksanaan</label>
+                    <select id="tahun-select" class="w-full text-xs px-3.5 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-uii-blue focus:outline-none">
+                        <option value="">-- Pilih Tahun --</option>
+                        @foreach($tahunList as $thn)
+                            <option value="{{ $thn }}">{{ $thn }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <!-- Dropdown 2: Batch / Jadwal TO (Cascading) -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Jadwal / Gelombang (Batch) <span class="text-red-500">*</span></label>
+                    <select name="jadwal_to_id" id="jadwal-select" disabled class="w-full text-xs px-3.5 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-uii-blue focus:outline-none disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed">
+                        <option value="">-- Pilih Tahun Dahulu --</option>
                         @foreach($jadwalList as $j)
-                            <option value="{{ $j->id }}" {{ old('jadwal_to_id') == $j->id ? 'selected' : '' }}>
+                            <option value="{{ $j->id }}" data-tahun="{{ $j->tahun }}" {{ old('jadwal_to_id') == $j->id ? 'selected' : '' }}>
                                 {{ $j->label }}
                             </option>
                         @endforeach
@@ -86,4 +98,55 @@
         </form>
     </div>
 </div>
+
+<script>
+    const tahunSelect = document.getElementById('tahun-select');
+    const jadwalSelect = document.getElementById('jadwal-select');
+    const initialJadwalId = "{{ old('jadwal_to_id') }}";
+
+    function filterBatches(selectedTahun, preselectId = '') {
+        jadwalSelect.innerHTML = '<option value="">-- Memuat Batch... --</option>';
+        jadwalSelect.disabled = true;
+
+        if (!selectedTahun) {
+            jadwalSelect.innerHTML = '<option value="">-- Pilih Tahun Dahulu --</option>';
+            return;
+        }
+
+        fetch(`{{ route('admin.peserta.api-batches') }}?tahun=${encodeURIComponent(selectedTahun)}`)
+            .then(res => res.json())
+            .then(data => {
+                jadwalSelect.innerHTML = '<option value="">-- Pilih Jadwal / Batch --</option>';
+                data.forEach(batch => {
+                    const opt = document.createElement('option');
+                    opt.value = batch.id;
+                    opt.textContent = batch.label;
+                    if (preselectId && String(preselectId) === String(batch.id)) {
+                        opt.selected = true;
+                    }
+                    jadwalSelect.appendChild(opt);
+                });
+                jadwalSelect.disabled = false;
+            })
+            .catch(err => {
+                console.error('Error fetching batches:', err);
+                jadwalSelect.innerHTML = '<option value="">-- Gagal memuat batch --</option>';
+            });
+    }
+
+    if (tahunSelect) {
+        tahunSelect.addEventListener('change', function() {
+            filterBatches(this.value);
+        });
+
+        // Jika ada old('jadwal_to_id')
+        if (initialJadwalId) {
+            const matchedOpt = jadwalSelect.querySelector(`option[value="${initialJadwalId}"]`);
+            if (matchedOpt && matchedOpt.dataset.tahun) {
+                tahunSelect.value = matchedOpt.dataset.tahun;
+                filterBatches(matchedOpt.dataset.tahun, initialJadwalId);
+            }
+        }
+    }
+</script>
 @endsection

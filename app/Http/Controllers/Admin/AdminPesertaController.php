@@ -19,7 +19,14 @@ class AdminPesertaController extends Controller
     {
         $query = Peserta::with(['nilai', 'jadwalTo'])->latest();
 
-        // Filter Jadwal TO
+        // Filter Tahun
+        if ($request->filled('tahun')) {
+            $query->whereHas('jadwalTo', function($q) use ($request) {
+                $q->where('tahun', $request->input('tahun'));
+            });
+        }
+
+        // Filter Jadwal TO (Batch)
         if ($request->filled('jadwal_to_id')) {
             $query->where('jadwal_to_id', $request->input('jadwal_to_id'));
         }
@@ -53,17 +60,50 @@ class AdminPesertaController extends Controller
             $pesertas = $query->paginate(10)->withQueryString();
         }
 
-        $jadwalList = JadwalTo::orderBy('tahun', 'desc')->orderBy('batch', 'asc')->get();
+        $tahunList = JadwalTo::select('tahun')->distinct()->orderBy('tahun', 'desc')->pluck('tahun');
+        
+        $jadwalQuery = JadwalTo::orderBy('tahun', 'desc')->orderBy('batch', 'asc');
+        if ($request->filled('tahun')) {
+            $jadwalQuery->where('tahun', $request->input('tahun'));
+        }
+        $jadwalList = $jadwalQuery->get();
+
         $sesiList = Peserta::select('sesi_waktu')->whereNotNull('sesi_waktu')->distinct()->pluck('sesi_waktu');
 
         // Daftar sekolah untuk dropdown
         $sekolahQuery = Peserta::select('sekolah_asal')->whereNotNull('sekolah_asal')->where('sekolah_asal', '!=', '');
         if ($request->filled('jadwal_to_id')) {
             $sekolahQuery->where('jadwal_to_id', $request->input('jadwal_to_id'));
+        } elseif ($request->filled('tahun')) {
+            $sekolahQuery->whereHas('jadwalTo', function($q) use ($request) {
+                $q->where('tahun', $request->input('tahun'));
+            });
         }
         $sekolahList = $sekolahQuery->distinct()->orderBy('sekolah_asal')->pluck('sekolah_asal');
 
-        return view('admin.peserta.index', compact('pesertas', 'jadwalList', 'sesiList', 'sekolahList', 'showAll'));
+        return view('admin.peserta.index', compact('pesertas', 'tahunList', 'jadwalList', 'sesiList', 'sekolahList', 'showAll'));
+    }
+
+    /**
+     * Endpoint API AJAX untuk mengambil batch berdasarkan tahun
+     */
+    public function getBatchByTahun(Request $request)
+    {
+        $tahun = $request->get('tahun');
+        $query = JadwalTo::orderBy('batch', 'asc');
+        if ($tahun) {
+            $query->where('tahun', $tahun);
+        }
+        $batches = $query->get()->map(function($j) {
+            return [
+                'id' => $j->id,
+                'batch' => $j->batch,
+                'nama_sesi' => $j->nama_sesi,
+                'label' => $j->label,
+            ];
+        });
+
+        return response()->json($batches);
     }
 
     /**
@@ -72,21 +112,21 @@ class AdminPesertaController extends Controller
     public function getSekolahByJadwal(Request $request)
     {
         $jadwalId = $request->get('jadwal_to_id');
-        $search = $request->get('q');
+        $search = $request->get('q') ?? $request->get('search');
 
-        $query = Peserta::select('sekolah_asal')
+        $query = Peserta::where('jadwal_to_id', $jadwalId)
             ->whereNotNull('sekolah_asal')
             ->where('sekolah_asal', '!=', '');
 
-        if ($jadwalId) {
-            $query->where('jadwal_to_id', $jadwalId);
-        }
-
         if ($search) {
-            $query->where('sekolah_asal', 'LIKE', '%' . $search . '%');
+            $query->where('sekolah_asal', 'like', '%' . $search . '%');
         }
 
-        $sekolah = $query->distinct()->orderBy('sekolah_asal')->limit(20)->pluck('sekolah_asal');
+        $sekolah = $query->select('sekolah_asal')
+            ->distinct()
+            ->orderBy('sekolah_asal')
+            ->pluck('sekolah_asal');
+
         return response()->json($sekolah);
     }
 
@@ -95,8 +135,9 @@ class AdminPesertaController extends Controller
      */
     public function create()
     {
-        $jadwalList = JadwalTo::where('is_active', true)->get();
-        return view('admin.peserta.create', compact('jadwalList'));
+        $tahunList = JadwalTo::select('tahun')->distinct()->orderBy('tahun', 'desc')->pluck('tahun');
+        $jadwalList = JadwalTo::where('is_active', true)->orderBy('batch', 'asc')->get();
+        return view('admin.peserta.create', compact('tahunList', 'jadwalList'));
     }
 
     /**
@@ -140,8 +181,12 @@ class AdminPesertaController extends Controller
      */
     public function edit(Peserta $peserta)
     {
-        $jadwalList = JadwalTo::all();
-        return view('admin.peserta.edit', compact('peserta', 'jadwalList'));
+        $peserta->load('jadwalTo');
+        $tahunList = JadwalTo::select('tahun')->distinct()->orderBy('tahun', 'desc')->pluck('tahun');
+        $jadwalList = JadwalTo::orderBy('batch', 'asc')->get();
+        $selectedTahun = $peserta->jadwalTo ? $peserta->jadwalTo->tahun : null;
+
+        return view('admin.peserta.edit', compact('peserta', 'tahunList', 'jadwalList', 'selectedTahun'));
     }
 
     /**
@@ -240,7 +285,7 @@ class AdminPesertaController extends Controller
     }
 
     /**
-     * Download Template CSV untuk Import Peserta
+     * Download Template CSV untuk Import Peserta (Format V3)
      */
     public function downloadTemplate(): StreamedResponse
     {
@@ -251,10 +296,10 @@ class AdminPesertaController extends Controller
 
         return response()->stream(function () {
             $handle = fopen('php://output', 'w');
-            fputcsv($handle, ['username', 'password', 'nama', 'sekolah_asal', 'tanggal_lahir', 'sesi_waktu', 'link_soal', 'nomor_peserta']);
+            fputcsv($handle, ['username', 'password', 'nama', 'sekolah_asal', 'tanggal_lahir', 'id_jadwal_to']);
             
-            fputcsv($handle, ['2026001', 'rahasia123', 'MUHAMMAD FIKRI SAPUTRA', 'SMP NEGERI 1 SLEMAN', '2011-04-15', 'Sesi 1 (08.00-10.00)', 'https://to-aspdsmp.smauiiyk.sch.id/', 'TKA-2026-001']);
-            fputcsv($handle, ['2026002', 'pass456', 'AISYAH PUTRI MAHARANI', 'MTSN 1 YOGYAKARTA', '2011-08-22', 'Sesi 2 (10.30-12.30)', 'https://to-aspdsmp.smauiiyk.sch.id/', 'TKA-2026-002']);
+            fputcsv($handle, ['2026001', 'rahasia123', 'MUHAMMAD FIKRI SAPUTRA', 'SMP NEGERI 1 SLEMAN', '15-04-2011', '1']);
+            fputcsv($handle, ['2026002', 'pass456', 'AISYAH PUTRI MAHARANI', 'MTSN 1 YOGYAKARTA', '22-08-2011', '1']);
             
             fclose($handle);
         }, 200, $headers);

@@ -48,11 +48,60 @@
                 @error('tanggal_pelaksanaan') <p class="text-[11px] text-red-600 mt-1">{{ $message }}</p> @enderror
             </div>
 
-            <div>
-                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Keterangan / Catatan Tambahan</label>
-                <textarea name="keterangan" rows="3" placeholder="Informasi lokasi, mekanisme, atau catatan panitia..."
-                    class="w-full text-xs px-3.5 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-uii-blue">{{ old('keterangan') }}</textarea>
-                @error('keterangan') <p class="text-[11px] text-red-600 mt-1">{{ $message }}</p> @enderror
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Link Portal CBT (Asal)</label>
+                    <input type="url" name="link_cbt_asal" value="{{ old('link_cbt_asal', 'https://to-aspdsmp.smauiiyk.sch.id/') }}" placeholder="https://..."
+                        class="w-full text-xs px-3.5 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-uii-blue">
+                    <p class="text-[10px] text-gray-400 mt-1">Dicetak pada kartu ujian peserta</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Link CBT Direct (Auto-Login)</label>
+                    <input type="url" name="link_cbt_direct" value="{{ old('link_cbt_direct', 'https://to-aspdsmp.smauiiyk.sch.id/') }}" placeholder="https://..."
+                        class="w-full text-xs px-3.5 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-uii-blue">
+                    <p class="text-[10px] text-gray-400 mt-1">Akan ditambah parameter ?username=...&password=...</p>
+                </div>
+            </div>
+
+            <!-- Kontrol Visibilitas Nilai -->
+            <div class="p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-gray-800 uppercase block">Visibilitas Pengumuman Nilai</span>
+                        <span class="text-[11px] text-gray-500">Buka akses cek nilai di dashboard siswa</span>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" name="is_nilai_active" value="1" {{ old('is_nilai_active') ? 'checked' : '' }} class="sr-only peer">
+                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-uii-blue"></div>
+                    </label>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-gray-600 uppercase mb-1">Jadwal Rilis Nilai (Opsional / Terjadwal):</label>
+                    <input type="datetime-local" name="nilai_released_at" value="{{ old('nilai_released_at') }}"
+                        class="w-full text-xs px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-uii-blue bg-white">
+                    <span class="text-[10px] text-gray-400 mt-1 block">Jika diisi, nilai baru akan muncul setelah waktu ini terlewati. Kosongkan jika ingin langsung rilis saat sakelar aktif.</span>
+                </div>
+            </div>
+
+            <!-- Kontrol Visibilitas Pembahasan -->
+            <div class="p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-gray-800 uppercase block">Visibilitas Unduh Pembahasan</span>
+                        <span class="text-[11px] text-gray-500">Buka akses download pembahasan PDF di dashboard siswa</span>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" name="is_pembahasan_active" value="1" {{ old('is_pembahasan_active') ? 'checked' : '' }} class="sr-only peer">
+                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                    </label>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-gray-600 uppercase mb-1">Jadwal Rilis Pembahasan (Opsional / Terjadwal):</label>
+                    <input type="datetime-local" name="pembahasan_released_at" value="{{ old('pembahasan_released_at') }}"
+                        class="w-full text-xs px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-uii-blue bg-white">
+                    <span class="text-[10px] text-gray-400 mt-1 block">Jika diisi, file pembahasan baru dapat diunduh setelah waktu ini tercapai.</span>
+                </div>
             </div>
 
             <div class="flex items-center gap-2 pt-2">

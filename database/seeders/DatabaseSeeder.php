@@ -23,20 +23,28 @@ class DatabaseSeeder extends Seeder
         $jadwal1 = JadwalTo::firstOrCreate(
             ['tahun' => '2026/2027', 'batch' => 'Batch 1'],
             [
-                'nama_sesi'           => 'Try Out Akbar SMP/MTs Gelombang 1',
-                'tanggal_pelaksanaan' => '2026-10-15',
-                'keterangan'          => 'Pelaksanaan serentak sesi pagi & siang',
-                'is_active'           => true,
+                'nama_sesi'              => 'Try Out Akbar SMP/MTs Gelombang 1',
+                'link_cbt_asal'          => 'https://cbt.smauiiyk.sch.id/',
+                'link_cbt_direct'        => 'https://cbt.smauiiyk.sch.id/login',
+                'tanggal_pelaksanaan'    => '2026-10-15',
+                'keterangan'             => 'Pelaksanaan serentak sesi pagi & siang',
+                'is_active'              => true,
+                'is_nilai_active'        => true,
+                'is_pembahasan_active'   => true,
             ]
         );
 
         $jadwal2 = JadwalTo::firstOrCreate(
             ['tahun' => '2026/2027', 'batch' => 'Batch 2'],
             [
-                'nama_sesi'           => 'Try Out Susulan & Tambahan SMP/MTs',
-                'tanggal_pelaksanaan' => '2026-10-22',
-                'keterangan'          => 'Khusus pendaftar gelombang 2',
-                'is_active'           => true,
+                'nama_sesi'              => 'Try Out Susulan & Tambahan SMP/MTs',
+                'link_cbt_asal'          => 'https://cbt.smauiiyk.sch.id/',
+                'link_cbt_direct'        => 'https://cbt.smauiiyk.sch.id/login',
+                'tanggal_pelaksanaan'    => '2026-10-22',
+                'keterangan'             => 'Khusus pendaftar gelombang 2',
+                'is_active'              => true,
+                'is_nilai_active'        => false,
+                'is_pembahasan_active'   => false,
             ]
         );
 
@@ -58,14 +66,12 @@ class DatabaseSeeder extends Seeder
         Nilai::updateOrCreate(
             ['peserta_id' => $peserta1->id],
             [
-                'skor_total'   => 88.50,
                 'rincian_skor' => [
                     'penalaran'         => 90,
                     'literasi_indo'     => 85,
                     'literasi_inggris'  => 92,
                     'numerasi'          => 87,
                 ],
-                'status'       => 'Sangat Baik',
             ]
         );
 

@@ -27,7 +27,7 @@
         <form method="GET" action="{{ route('admin.peserta.index') }}" id="filter-form" class="space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
                 <!-- Search Box -->
-                <div class="sm:col-span-4">
+                <div class="sm:col-span-3">
                     <label class="block text-[11px] font-bold text-gray-600 uppercase mb-1">Cari Peserta</label>
                     <div class="relative">
                         <input type="text" name="search" value="{{ request('search') }}" placeholder="Ketik nama, username, no peserta..."
@@ -36,11 +36,22 @@
                     </div>
                 </div>
 
-                <!-- Dropdown Jadwal TO -->
+                <!-- Dropdown 1: Tahun Pelaksanaan -->
+                <div class="sm:col-span-2">
+                    <label class="block text-[11px] font-bold text-gray-600 uppercase mb-1">Tahun</label>
+                    <select name="tahun" id="tahun-filter" class="w-full text-xs px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-uii-blue">
+                        <option value="">-- Semua Tahun --</option>
+                        @foreach($tahunList as $thn)
+                            <option value="{{ $thn }}" {{ request('tahun') == $thn ? 'selected' : '' }}>{{ $thn }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <!-- Dropdown 2: Batch / Jadwal TO (Cascading dari Tahun) -->
                 <div class="sm:col-span-3">
-                    <label class="block text-[11px] font-bold text-gray-600 uppercase mb-1">Jadwal / Batch</label>
-                    <select name="jadwal_to_id" id="jadwal-filter" class="w-full text-xs px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-uii-blue">
-                        <option value="">-- Semua Jadwal / Batch --</option>
+                    <label class="block text-[11px] font-bold text-gray-600 uppercase mb-1">Batch / Jadwal TO</label>
+                    <select name="jadwal_to_id" id="jadwal-filter" {{ !request('tahun') ? 'disabled' : '' }} class="w-full text-xs px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-uii-blue disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed">
+                        <option value="">-- Pilih Batch / Jadwal --</option>
                         @foreach($jadwalList as $j)
                             <option value="{{ $j->id }}" {{ request('jadwal_to_id') == $j->id ? 'selected' : '' }}>
                                 {{ $j->label }}
@@ -49,22 +60,24 @@
                     </select>
                 </div>
 
-                <!-- Combobox Dinamis Sekolah Asal -->
+                <!-- Dropdown 3: Sekolah Asal (Searchable Combobox) -->
                 <div class="sm:col-span-3">
                     <label class="block text-[11px] font-bold text-gray-600 uppercase mb-1">Sekolah Asal</label>
-                    <select name="sekolah" id="sekolah-filter" class="w-full text-xs px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-uii-blue">
-                        <option value="">-- Semua Sekolah Asal --</option>
-                        @foreach($sekolahList as $sek)
-                            <option value="{{ $sek }}" {{ request('sekolah') == $sek ? 'selected' : '' }}>{{ $sek }}</option>
-                        @endforeach
-                    </select>
+                    <div class="relative" id="sekolah-combobox-wrapper">
+                        <input type="text" name="sekolah" id="sekolah-input" value="{{ request('sekolah') }}"
+                            placeholder="Pilih batch dulu..."
+                            autocomplete="off"
+                            {{ !request('jadwal_to_id') ? 'disabled' : '' }}
+                            class="w-full text-xs px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-uii-blue disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed">
+                        <div id="sekolah-dropdown-list" class="absolute z-20 left-0 right-0 mt-1 max-h-48 overflow-y-auto bg-white border border-gray-200 rounded-lg shadow-lg hidden"></div>
+                    </div>
                 </div>
 
                 <!-- Tombol Aksi Filter -->
-                <div class="sm:col-span-2 flex items-end gap-2">
-                    <button type="submit" class="btn-primary text-xs py-2 px-3.5 w-full justify-center">Filter</button>
-                    @if(request()->hasAny(['search', 'jadwal_to_id', 'sekolah', 'sesi', 'per_page']))
-                        <a href="{{ route('admin.peserta.index') }}" class="bg-gray-100 text-gray-600 text-xs py-2 px-2.5 rounded-lg hover:bg-gray-200" title="Reset filter">Reset</a>
+                <div class="sm:col-span-1 flex items-end gap-1">
+                    <button type="submit" class="btn-primary text-xs py-2 px-3 w-full justify-center">Filter</button>
+                    @if(request()->hasAny(['search', 'tahun', 'jadwal_to_id', 'sekolah', 'sesi', 'per_page']))
+                        <a href="{{ route('admin.peserta.index') }}" class="bg-gray-100 text-gray-600 text-xs py-2 px-2 rounded-lg hover:bg-gray-200" title="Reset filter">Reset</a>
                     @endif
                 </div>
             </div>
@@ -198,15 +211,11 @@
                     </a>
                 </div>
 
-                <!-- Dropdown Jadwal untuk Import -->
-                <div class="mb-3">
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Pilih Jadwal / Gelombang (Batch):</label>
-                    <select name="jadwal_to_id" class="w-full text-xs px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-uii-blue">
-                        <option value="">-- Tetapkan Jadwal Nanti (Opsional) --</option>
-                        @foreach($jadwalList as $j)
-                            <option value="{{ $j->id }}">{{ $j->label }}</option>
-                        @endforeach
-                    </select>
+                <!-- Format note -->
+                <div class="mb-3 p-3 bg-blue-50 border border-blue-100 rounded-lg text-xs text-blue-800">
+                    <p class="font-semibold mb-1">Struktur Kolom CSV Baru:</p>
+                    <code class="text-[11px] bg-white px-2 py-0.5 rounded border border-blue-200 block text-blue-900 overflow-x-auto">username,password,nama,sekolah_asal,tanggal_lahir,id_jadwal_to</code>
+                    <p class="mt-1 text-[11px] text-blue-700">Setiap baris menentukan sendiri jadwal/gelombang ujian melalui kolom <code>id_jadwal_to</code>.</p>
                 </div>
 
                 <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Pilih File CSV:</label>
@@ -282,26 +291,136 @@
         document.getElementById('import-modal').classList.add('hidden');
     }
 
-    // Dynamic Combobox Sekolah saat Jadwal berubah (AJAX fetch)
+    // Cascading Dropdown: Tahun -> Batch -> Sekolah Asal (Searchable Combobox)
+    const tahunFilter = document.getElementById('tahun-filter');
     const jadwalFilter = document.getElementById('jadwal-filter');
-    const sekolahFilter = document.getElementById('sekolah-filter');
+    const sekolahInput = document.getElementById('sekolah-input');
+    const sekolahDropdownList = document.getElementById('sekolah-dropdown-list');
 
-    if (jadwalFilter && sekolahFilter) {
-        jadwalFilter.addEventListener('change', function() {
-            const jadwalId = this.value;
-            fetch(`{{ route('admin.peserta.api-sekolah') }}?jadwal_to_id=${jadwalId}`)
+    let availableSchools = [];
+
+    // Helper: fetch schools by batch
+    function loadSchools(jadwalId, currentVal = '') {
+        if (!jadwalId) {
+            sekolahInput.disabled = true;
+            sekolahInput.placeholder = 'Pilih batch dulu...';
+            sekolahInput.value = '';
+            availableSchools = [];
+            return;
+        }
+
+        sekolahInput.disabled = false;
+        sekolahInput.placeholder = 'Ketik/pilih sekolah asal...';
+
+        fetch(`{{ route('admin.peserta.api-sekolah') }}?jadwal_to_id=${jadwalId}`)
+            .then(res => res.json())
+            .then(data => {
+                availableSchools = data;
+                renderSchoolDropdown(data);
+            })
+            .catch(err => console.error('Error fetching sekolah:', err));
+    }
+
+    function renderSchoolDropdown(items) {
+        if (!sekolahDropdownList) return;
+        sekolahDropdownList.innerHTML = '';
+
+        if (!items || items.length === 0) {
+            const noItem = document.createElement('div');
+            noItem.className = 'px-3 py-2 text-gray-400 text-xs italic';
+            noItem.textContent = 'Tidak ada data sekolah pada batch ini';
+            sekolahDropdownList.appendChild(noItem);
+            return;
+        }
+
+        items.forEach(school => {
+            const row = document.createElement('div');
+            row.className = 'px-3 py-1.5 hover:bg-blue-50 cursor-pointer text-xs text-gray-800 transition';
+            row.textContent = school;
+            row.addEventListener('click', function() {
+                sekolahInput.value = school;
+                sekolahDropdownList.classList.add('hidden');
+            });
+            sekolahDropdownList.appendChild(row);
+        });
+    }
+
+    // Event Tahun change -> load batches
+    if (tahunFilter && jadwalFilter) {
+        tahunFilter.addEventListener('change', function() {
+            const selectedTahun = this.value;
+            jadwalFilter.innerHTML = '<option value="">-- Memuat Batch... --</option>';
+            jadwalFilter.disabled = true;
+
+            // Reset sekolah
+            if (sekolahInput) {
+                sekolahInput.value = '';
+                sekolahInput.disabled = true;
+                sekolahInput.placeholder = 'Pilih batch dulu...';
+            }
+
+            if (!selectedTahun) {
+                jadwalFilter.innerHTML = '<option value="">-- Pilih Batch / Jadwal --</option>';
+                return;
+            }
+
+            fetch(`{{ route('admin.peserta.api-batches') }}?tahun=${encodeURIComponent(selectedTahun)}`)
                 .then(res => res.json())
                 .then(data => {
-                    sekolahFilter.innerHTML = '<option value="">-- Semua Sekolah Asal --</option>';
-                    data.forEach(item => {
+                    jadwalFilter.innerHTML = '<option value="">-- Pilih Batch / Jadwal --</option>';
+                    data.forEach(batch => {
                         const opt = document.createElement('option');
-                        opt.value = item;
-                        opt.textContent = item;
-                        sekolahFilter.appendChild(opt);
+                        opt.value = batch.id;
+                        opt.textContent = batch.label;
+                        jadwalFilter.appendChild(opt);
                     });
+                    jadwalFilter.disabled = false;
                 })
-                .catch(err => console.error('Error fetching sekolah:', err));
+                .catch(err => {
+                    console.error('Error loading batches:', err);
+                    jadwalFilter.innerHTML = '<option value="">-- Gagal memuat batch --</option>';
+                });
         });
+    }
+
+    // Event Jadwal change -> load schools
+    if (jadwalFilter && sekolahInput) {
+        jadwalFilter.addEventListener('change', function() {
+            sekolahInput.value = '';
+            loadSchools(this.value);
+        });
+    }
+
+    // Searchable Combobox interaction
+    if (sekolahInput && sekolahDropdownList) {
+        // Show on focus if batch is selected
+        sekolahInput.addEventListener('focus', function() {
+            if (jadwalFilter && jadwalFilter.value) {
+                renderSchoolDropdown(availableSchools);
+                sekolahDropdownList.classList.remove('hidden');
+            }
+        });
+
+        // Filter list on keyup (case-insensitive)
+        sekolahInput.addEventListener('input', function() {
+            const query = this.value.toLowerCase().trim();
+            const filtered = availableSchools.filter(s => s.toLowerCase().includes(query));
+            renderSchoolDropdown(filtered);
+            sekolahDropdownList.classList.remove('hidden');
+        });
+
+        // Close dropdown when clicked outside
+        document.addEventListener('click', function(e) {
+            const wrapper = document.getElementById('sekolah-combobox-wrapper');
+            if (wrapper && !wrapper.contains(e.target)) {
+                sekolahDropdownList.classList.add('hidden');
+            }
+        });
+
+        // Initial fetch if batch was already selected on page load
+        if (jadwalFilter && jadwalFilter.value) {
+            loadSchools(jadwalFilter.value, sekolahInput.value);
+        }
     }
 </script>
 @endsection

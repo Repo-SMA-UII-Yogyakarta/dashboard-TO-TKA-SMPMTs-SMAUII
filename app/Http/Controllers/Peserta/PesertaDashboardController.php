@@ -17,20 +17,25 @@ class PesertaDashboardController extends Controller
         $peserta = Auth::guard('peserta')->user()->load(['nilai', 'jadwalTo']);
 
         // Evaluasi Ketersediaan File Pembahasan
-        $pembahasanSetting = Setting::get('pembahasan_enabled', '0');
-        $isConfigEnabled = ($pembahasanSetting === '1' || $pembahasanSetting === 'true' || config('tka.pembahasan_enabled', false) === true);
-
         $pdfPath = Setting::get('pembahasan_pdf_path', 'pembahasan/soal_pembahasan.pdf');
         $isFileExists = Storage::disk('public')->exists($pdfPath);
 
-        // Syarat mutlak: Enabled di config/setting DAN file fisik tersedia
-        $canDownloadPembahasan = $isConfigEnabled && $isFileExists;
+        // Prioritas visibilitas pembahasan: dari Jadwal TO peserta jika ada, atau fallback ke setting global
+        $isPembahasanBatchActive = $peserta->jadwalTo ? $peserta->jadwalTo->isPembahasanAvailable() : false;
+        $pembahasanSetting = Setting::get('pembahasan_enabled', '0');
+        $isGlobalPembahasanEnabled = ($pembahasanSetting === '1' || $pembahasanSetting === 'true' || config('tka.pembahasan_enabled', false) === true);
 
-        // Evaluasi Status Publikasi Nilai (Toggle Admin)
+        $isPembahasanAvailable = $peserta->jadwalTo ? $isPembahasanBatchActive : $isGlobalPembahasanEnabled;
+        $canDownloadPembahasan = $isPembahasanAvailable && $isFileExists;
+
+        // Evaluasi Status Publikasi Nilai per Batch Jadwal TO
+        $isNilaiBatchActive = $peserta->jadwalTo ? $peserta->jadwalTo->isNilaiAvailable() : false;
         $nilaiSetting = Setting::get('nilai_published', '1');
-        $isNilaiPublished = ($nilaiSetting === '1' || $nilaiSetting === 'true');
+        $isGlobalNilaiPublished = ($nilaiSetting === '1' || $nilaiSetting === 'true');
 
-        return view('peserta.dashboard', compact('peserta', 'canDownloadPembahasan', 'isConfigEnabled', 'isFileExists', 'isNilaiPublished'));
+        $isNilaiPublished = $peserta->jadwalTo ? $isNilaiBatchActive : $isGlobalNilaiPublished;
+
+        return view('peserta.dashboard', compact('peserta', 'canDownloadPembahasan', 'isPembahasanAvailable', 'isFileExists', 'isNilaiPublished'));
     }
 
     /**
@@ -47,14 +52,17 @@ class PesertaDashboardController extends Controller
      */
     public function downloadPembahasan()
     {
-        $pembahasanSetting = Setting::get('pembahasan_enabled', '0');
-        $isConfigEnabled = ($pembahasanSetting === '1' || $pembahasanSetting === 'true' || config('tka.pembahasan_enabled', false) === true);
+        $peserta = Auth::guard('peserta')->user()->load('jadwalTo');
 
         $pdfPath = Setting::get('pembahasan_pdf_path', 'pembahasan/soal_pembahasan.pdf');
         $isFileExists = Storage::disk('public')->exists($pdfPath);
 
-        if (!$isConfigEnabled || !$isFileExists) {
-            return redirect()->route('dashboard')->with('error', 'File pembahasan belum tersedia atau akses belum diaktifkan oleh panitia.');
+        $isPembahasanAvailable = $peserta->jadwalTo 
+            ? $peserta->jadwalTo->isPembahasanAvailable() 
+            : (Setting::get('pembahasan_enabled', '0') === '1');
+
+        if (!$isPembahasanAvailable || !$isFileExists) {
+            return redirect()->route('dashboard')->with('error', 'File pembahasan belum tersedia atau akses belum dibuka untuk gelombang/jadwal Anda.');
         }
 
         return Storage::disk('public')->download($pdfPath, 'Pembahasan_TO_TKA_SMA_UII.pdf');
