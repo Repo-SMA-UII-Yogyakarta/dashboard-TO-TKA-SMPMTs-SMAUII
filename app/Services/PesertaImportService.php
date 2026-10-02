@@ -105,7 +105,6 @@ class PesertaImportService
                     'nama'          => $namaSiswa,
                     'sekolah_asal'  => $namaSekolah,
                     'tanggal_lahir' => $tanggalLahir,
-                    'sesi_waktu'    => trim($data['sesi_waktu'] ?? '-'),
                     'link_soal'     => $linkSoal,
                     'nomor_peserta' => $nomorPeserta,
                 ];

@@ -16,6 +16,7 @@ class JadwalTo extends Model
         'tahun',
         'batch',
         'nama_sesi',
+        'sesi_waktu',
         'link_cbt_asal',
         'link_cbt_direct',
         'tanggal_pelaksanaan',

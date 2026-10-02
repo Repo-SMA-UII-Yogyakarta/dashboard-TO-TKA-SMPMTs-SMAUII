@@ -18,7 +18,6 @@ class Peserta extends Authenticatable
         'nama',
         'sekolah_asal',
         'tanggal_lahir',
-        'sesi_waktu',
         'link_soal',
         'nomor_peserta',
     ];

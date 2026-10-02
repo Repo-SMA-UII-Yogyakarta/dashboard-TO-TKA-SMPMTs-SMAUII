@@ -1,8 +1,8 @@
 # 📕 Buku Panduan Administrator (Manual Book Admin)
 ## Sistem Informasi Manajemen & Dashboard TO TKA SMP/MTs - SMA UII Yogyakarta
-**(Versi 3.0 — Rilis Oktober 2026)**
+**(Versi 4.0 — Rilis Oktober 2026)**
 
-Buku panduan ini diperuntukkan bagi Administrator dan Panitia Try Out Tes Kemampuan Akademik (TKA) SMA UII Yogyakarta untuk mengelola seluruh aspek operasional sistem: Master Jadwal, Akun Peserta, Pengecekan Nilai, Distribusi Pembahasan, dan Kontrol Visibilitas per-Batch.
+Buku panduan ini diperuntukkan bagi Administrator dan Panitia Try Out Tes Kemampuan Akademik (TKA) SMA UII Yogyakarta untuk mengelola seluruh aspek operasional sistem: Master Jadwal, Akun Peserta, Pengecekan Nilai, Distribusi Pembahasan, dan Pengaturan Sistem Global (2FA).
 
 ---
 
@@ -29,6 +29,7 @@ Menu **Jadwal TO** digunakan untuk membuat dan mengatur periode pelaksanaan ujia
    - **Tahun Ajaran:** Contoh `2026/2027`.
    - **Batch / Gelombang:** Contoh `Batch 1` atau `Gelombang Susulan`.
    - **Nama Sesi:** Contoh `Try Out Akbar SMP/MTs Se-DIY`.
+   - **Sesi Ujian / Waktu:** Contoh `Sesi 1 (07.30 - 09.30 WIB)`.
    - **Tanggal Pelaksanaan:** Tanggal diselenggarakannya try out.
    - **Status Aktif:** Centang kotak agar jadwal muncul dalam opsi filter.
 4. Isi parameter CBT:
@@ -68,16 +69,16 @@ Setiap perubahan seleksi akan otomatis me-reload dropdown di bawahnya.
 
 Sistem menggunakan teknik **Bulk Upsert (`updateOrCreate`)** berbasis kolom `username`:
 
-**Header CSV Wajib (Format V3):**
+**Header CSV Wajib:**
 ```csv
-username,password,nama,sekolah_asal,tanggal_lahir,sesi_waktu,nomor_peserta,id_jadwal_to
+username,password,nama,sekolah_asal,tanggal_lahir,id_jadwal_to
 ```
 
 **Contoh Isi Baris CSV:**
 ```csv
-username,password,nama,sekolah_asal,tanggal_lahir,sesi_waktu,nomor_peserta,id_jadwal_to
-2026001,rahasia123,Muhammad Fikri Saputra,SMP Negeri 1 Sleman,2011-04-15,Sesi 1 (08.00-10.00),TKA-2026-001,3
-2026002,pass456,Aisyah Putri Maharani,MTsN 1 Yogyakarta,2011-08-22,Sesi 2 (10.30-12.30),TKA-2026-002,3
+username,password,nama,sekolah_asal,tanggal_lahir,id_jadwal_to
+2026001,rahasia123,Muhammad Fikri Saputra,SMP Negeri 1 Sleman,2011-04-15,3
+2026002,pass456,Aisyah Putri Maharani,MTsN 1 Yogyakarta,2011-08-22,3
 ```
 
 **Aturan Format CSV Peserta:**
@@ -89,8 +90,6 @@ username,password,nama,sekolah_asal,tanggal_lahir,sesi_waktu,nomor_peserta,id_ja
 | `nama` | ✅ | Nama lengkap (otomatis dikonversi ke HURUF KAPITAL). |
 | `sekolah_asal` | ✅ | Nama sekolah asal (otomatis dikonversi ke HURUF KAPITAL). |
 | `tanggal_lahir` | ✅ | Format **YYYY-MM-DD** (contoh: `2011-04-15`). Wajib tepat! |
-| `sesi_waktu` | ❌ | Contoh: `Sesi 1 (08.00-10.00)`. Bisa dikosongkan. |
-| `nomor_peserta` | ❌ | Nomor resmi peserta, contoh: `TKA-2026-001`. |
 | `id_jadwal_to` | ✅ | **Angka ID** dari kolom paling kiri tabel Master Jadwal Admin. |
 
 > **Perubahan dari V2:** Kolom `link_soal` telah **dihapus** dari format CSV. Link CBT kini diatur secara terpusat di Master Jadwal TO (kolom `link_cbt_asal` & `link_cbt_direct`).
@@ -158,8 +157,7 @@ Sejak V3, visibilitas nilai dan pembahasan **dikontrol per Batch Jadwal TO**, bu
 
 ### Logika Prioritas Visibilitas:
 - Peserta yang terdaftar di suatu Batch hanya bisa melihat nilai **jika** toggle `is_nilai_active` pada Jadwal-nya aktif **DAN** (jika diisi) tanggal rilis sudah terlewati.
-- Peserta yang **tidak** terdaftar di Batch manapun menggunakan sakelar global di Pengaturan sebagai fallback.
-- Hal yang sama berlaku untuk Pembahasan.
+- Peserta diwajibkan memiliki record data nilainya terlebih dahulu untuk dapat mengakses fitur Nilai maupun Unduh Pembahasan. Hal yang sama berlaku untuk rilis Pembahasan.
 
 ---
 
@@ -168,6 +166,15 @@ Sejak V3, visibilitas nilai dan pembahasan **dikontrol per Batch Jadwal TO**, bu
 1. Buka menu **File Pembahasan** di Pengaturan.
 2. Unggah file materi solusi dalam format PDF (maksimal 25MB).
 3. Setelah status penyimpanan bertanda hijau (*File Terdeteksi*), aktifkan toggle **"Visibilitas Unduh Pembahasan"** pada Jadwal TO terkait agar tombol download di dashboard siswa aktif untuk batch tersebut.
+
+---
+
+## ⚙️ 7. Pengaturan Sistem Global (2FA Tanggal Lahir)
+
+Menu **Pengaturan Global** kini dikhususkan untuk mengelola sistem keamanan login peserta (Autentikasi 2-Faktor / 2FA).
+
+- Jika sakelar **Verifikasi Tanggal Lahir** diaktifkan, peserta wajib mengisi Tanggal Lahir dengan benar setelah memasukkan username pada form login.
+- Jika dimatikan, peserta dapat login hanya menggunakan username saja (mode 1-Step). Ini sangat berguna untuk skenario darurat ketika banyak peserta yang lupa tanggal lahir saat hari pelaksanaan ujian.
 
 ---
 

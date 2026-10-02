@@ -102,7 +102,7 @@
 
                     <div>
                         <span class="text-[11px] text-gray-500 uppercase block font-medium">Sesi Ujian / Waktu</span>
-                        <span class="text-sm font-semibold text-gray-800">{{ $peserta->sesi_waktu ?? '-' }}</span>
+                        <span class="text-sm font-semibold text-gray-800">{{ $peserta->jadwalTo->sesi_waktu ?? '-' }}</span>
                     </div>
                 </div>
             </div>

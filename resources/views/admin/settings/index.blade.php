@@ -12,46 +12,13 @@
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Panel 1: Sakelar Visibilitas Nilai -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col justify-between">
-            <div>
-                <div class="flex items-center gap-2 mb-3">
-                    <div class="w-8 h-8 rounded-lg bg-blue-50 text-uii-blue flex items-center justify-center font-bold">
-                        1
-                    </div>
-                    <h3 class="text-base font-bold text-gray-900">Sakelar Pengumuman Nilai</h3>
-                </div>
-
-                <p class="text-xs text-gray-600 mb-6 leading-relaxed">
-                    Jika sakelar ini diaktifkan (ON), peserta yang sudah memiliki rekap nilai ujian dapat melihat transkrip skor lengkap di tab <em>Cek Nilai</em>. Jika dimatikan (OFF), seluruh peserta akan melihat pesan <em>"Nilai Belum Dibuka"</em>.
-                </p>
-
-                <div class="bg-gray-50 border border-gray-200 rounded-xl p-5 text-center">
-                    <span class="text-xs text-gray-500 font-medium block mb-2">Status Visibilitas:</span>
-                    <span class="inline-block px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider {{ $nilaiPublished ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
-                        {{ $nilaiPublished ? 'DIBUKA (Peserta Bisa Melihat)' : 'DIKUNCI (Sistem Tertutup)' }}
-                    </span>
-
-                    <form action="{{ route('admin.settings.toggle-nilai') }}" method="POST" class="mt-5">
-                        @csrf
-                        <button type="submit" class="{{ $nilaiPublished ? 'btn-danger' : 'btn-success' }} text-xs py-2.5 px-6 font-bold shadow-md">
-                            {{ $nilaiPublished ? 'Tutup Pengumuman Nilai (OFF)' : 'Buka Pengumuman Nilai (ON)' }}
-                        </button>
-                    </form>
-                </div>
-            </div>
-
-            <div class="mt-6 pt-4 border-t border-gray-100 text-[11px] text-gray-400">
-                Fitur ini berguna saat panitia masih dalam tahap mengunggah dan merevisi nilai sebelum tanggal rilis resmi.
-            </div>
-        </div>
 
         <!-- Panel 2: Sakelar Verifikasi Tanggal Lahir -->
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col justify-between">
             <div>
                 <div class="flex items-center gap-2 mb-3">
                     <div class="w-8 h-8 rounded-lg bg-yellow-50 text-yellow-600 flex items-center justify-center font-bold">
-                        2
+                        1
                     </div>
                     <h3 class="text-base font-bold text-gray-900">Verifikasi Tanggal Lahir (Step 2)</h3>
                 </div>

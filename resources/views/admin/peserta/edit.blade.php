@@ -80,11 +80,6 @@
                     @error('tanggal_lahir') <p class="text-[11px] text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
 
-                <div class="md:col-span-2">
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Jadwal Sesi Ujian</label>
-                    <input type="text" name="sesi_waktu" value="{{ old('sesi_waktu', $peserta->sesi_waktu) }}"
-                        class="w-full text-xs px-3.5 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-uii-blue focus:outline-none">
-                </div>
 
                 <div class="md:col-span-2">
                     <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Link Soal CBT</label>

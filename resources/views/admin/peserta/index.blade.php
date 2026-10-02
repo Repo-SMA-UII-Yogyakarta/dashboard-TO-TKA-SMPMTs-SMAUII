@@ -156,7 +156,7 @@
                             </td>
                             <td class="p-3.5 text-gray-500 whitespace-nowrap">{{ $item->tanggal_lahir ? $item->tanggal_lahir->format('d/m/Y') : '-' }}</td>
                             <td class="p-3.5 text-gray-600">
-                                <div>{{ $item->sesi_waktu ?? '-' }}</div>
+                                <div>{{ $item->jadwalTo->sesi_waktu ?? '-' }}</div>
                             </td>
                             <td class="p-3.5 text-center whitespace-nowrap">
                                 <div class="flex items-center justify-center gap-1.5">

@@ -47,11 +47,6 @@ class AdminPesertaController extends Controller
             });
         }
 
-        // Filter Sesi Waktu
-        if ($request->filled('sesi')) {
-            $query->where('sesi_waktu', $request->input('sesi'));
-        }
-
         // Pagination: default 10 per halaman, atau Tampilkan Semua jika 'all'
         $showAll = $request->input('per_page') === 'all';
         if ($showAll) {
@@ -68,8 +63,6 @@ class AdminPesertaController extends Controller
         }
         $jadwalList = $jadwalQuery->get();
 
-        $sesiList = Peserta::select('sesi_waktu')->whereNotNull('sesi_waktu')->distinct()->pluck('sesi_waktu');
-
         // Daftar sekolah untuk dropdown
         $sekolahQuery = Peserta::select('sekolah_asal')->whereNotNull('sekolah_asal')->where('sekolah_asal', '!=', '');
         if ($request->filled('jadwal_to_id')) {
@@ -81,7 +74,7 @@ class AdminPesertaController extends Controller
         }
         $sekolahList = $sekolahQuery->distinct()->orderBy('sekolah_asal')->pluck('sekolah_asal');
 
-        return view('admin.peserta.index', compact('pesertas', 'tahunList', 'jadwalList', 'sesiList', 'sekolahList', 'showAll'));
+        return view('admin.peserta.index', compact('pesertas', 'tahunList', 'jadwalList', 'sekolahList', 'showAll'));
     }
 
     /**
@@ -152,7 +145,6 @@ class AdminPesertaController extends Controller
             'nama'          => 'required|string|max:255',
             'sekolah_asal'  => 'nullable|string|max:255',
             'tanggal_lahir' => 'required|date',
-            'sesi_waktu'    => 'nullable|string|max:100',
             'link_soal'     => 'nullable|url',
             'nomor_peserta' => 'nullable|string|unique:pesertas,nomor_peserta',
         ]);
@@ -201,7 +193,6 @@ class AdminPesertaController extends Controller
             'nama'          => 'required|string|max:255',
             'sekolah_asal'  => 'nullable|string|max:255',
             'tanggal_lahir' => 'required|date',
-            'sesi_waktu'    => 'nullable|string|max:100',
             'link_soal'     => 'nullable|url',
             'nomor_peserta' => 'nullable|string|unique:pesertas,nomor_peserta,' . $peserta->id,
         ]);

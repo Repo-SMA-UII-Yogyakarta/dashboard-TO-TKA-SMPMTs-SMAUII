@@ -42,6 +42,13 @@
             </div>
 
             <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Sesi Ujian / Waktu</label>
+                <input type="text" name="sesi_waktu" value="{{ old('sesi_waktu', 'Sesi 1 (07.30 - 09.30 WIB)') }}" placeholder="Contoh: Sesi 1 (07.30 - 09.30 WIB)"
+                    class="w-full text-xs px-3.5 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-uii-blue">
+                @error('sesi_waktu') <p class="text-[11px] text-red-600 mt-1">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
                 <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Tanggal Pelaksanaan</label>
                 <input type="date" name="tanggal_pelaksanaan" value="{{ old('tanggal_pelaksanaan') }}"
                     class="w-full text-xs px-3.5 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-uii-blue">

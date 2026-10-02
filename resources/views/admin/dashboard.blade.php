@@ -95,7 +95,7 @@
                         <td class="p-3 font-mono font-bold text-uii-blue">{{ $p->username }}</td>
                         <td class="p-3 font-medium text-gray-800">{{ $p->nama }}</td>
                         <td class="p-3 text-gray-500">{{ $p->sekolah_asal }}</td>
-                        <td class="p-3 text-gray-600">{{ $p->sesi_waktu ?? '-' }}</td>
+                        <td class="p-3 text-gray-600">{{ $p->jadwalTo->sesi_waktu ?? '-' }}</td>
                         <td class="p-3 text-center">
                             @if($p->nilai)
                                 <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-green-100 text-green-800">Sudah Ada</span>

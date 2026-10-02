@@ -74,7 +74,7 @@
                     </div>
                     <div>
                         <span class="text-gray-400 block">Jadwal:</span>
-                        <span class="font-semibold text-gray-700">{{ $peserta->jadwalTo ? $peserta->jadwalTo->batch : ($peserta->sesi_waktu ?? '-') }}</span>
+                        <span class="font-semibold text-gray-700">{{ $peserta->jadwalTo ? $peserta->jadwalTo->batch : ($peserta->jadwalTo->sesi_waktu ?? '-') }}</span>
                     </div>
                 </div>
             </div>
