@@ -33,6 +33,7 @@ Route::middleware('auth.peserta')->group(function () {
     Route::get('/dashboard', [PesertaDashboardController::class, 'index'])->name('dashboard');
     Route::get('/kartu/print', [PesertaDashboardController::class, 'printKartu'])->name('kartu.print');
     Route::get('/pembahasan/download', [PesertaDashboardController::class, 'downloadPembahasan'])->name('pembahasan.download');
+    Route::get('/brosur/download', [PesertaDashboardController::class, 'downloadBrosur'])->name('brosur.download');
 });
 
 // Backward compatibility redirect untuk url lama /peserta/*
@@ -46,6 +47,7 @@ Route::prefix('peserta')->name('peserta.')->group(function () {
     Route::get('/dashboard', fn() => redirect()->route('dashboard'))->name('dashboard');
     Route::get('/kartu/print', fn() => redirect()->route('kartu.print'))->name('kartu.print');
     Route::get('/pembahasan/download', fn() => redirect()->route('pembahasan.download'))->name('pembahasan.download');
+    Route::get('/brosur/download', fn() => redirect()->route('brosur.download'))->name('brosur.download');
 });
 
 
@@ -83,15 +85,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/nilai/import', [AdminNilaiController::class, 'import'])->name('nilai.import');
         Route::get('/nilai/template/download', [AdminNilaiController::class, 'downloadTemplate'])->name('nilai.template');
 
-        // Manajemen Pembahasan PDF
+        // Manajemen Pembahasan PDF Global
         Route::get('/pembahasan', [AdminPembahasanController::class, 'index'])->name('pembahasan.index');
         Route::post('/pembahasan/upload', [AdminPembahasanController::class, 'upload'])->name('pembahasan.upload');
         Route::post('/pembahasan/toggle', [AdminPembahasanController::class, 'toggle'])->name('pembahasan.toggle');
         Route::get('/pembahasan/test-download', [AdminPembahasanController::class, 'downloadTest'])->name('pembahasan.test-download');
 
-        // Pengaturan Sistem (Toggle Nilai & Tanggal Lahir)
+        // Pengaturan Sistem (Toggle Nilai, Tanggal Lahir, Sakelar Pembahasan, Brosur SPMB)
         Route::get('/settings', [AdminSettingController::class, 'index'])->name('settings.index');
-        Route::post('/settings/toggle-nilai', [AdminSettingController::class, 'toggleNilai'])->name('settings.toggle-nilai');
         Route::post('/settings/toggle-birthdate', [AdminSettingController::class, 'toggleBirthdate'])->name('settings.toggle-birthdate');
+        Route::post('/settings/toggle-pembahasan-score', [AdminSettingController::class, 'togglePembahasanScore'])->name('settings.toggle-pembahasan-score');
+        Route::post('/settings/toggle-brosur', [AdminSettingController::class, 'toggleBrosurSpmb'])->name('settings.toggle-brosur');
+        Route::post('/settings/upload-brosur', [AdminSettingController::class, 'uploadBrosurSpmb'])->name('settings.upload-brosur');
     });
 });

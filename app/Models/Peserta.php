@@ -5,7 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Peserta extends Authenticatable
 {
@@ -27,7 +29,16 @@ class Peserta extends Authenticatable
     ];
 
     /**
-     * Relasi ke Jadwal TO
+     * Relasi Many-to-Many ke Jadwal TO
+     */
+    public function jadwalTos(): BelongsToMany
+    {
+        return $this->belongsToMany(JadwalTo::class, 'peserta_jadwal_to')
+                    ->withTimestamps();
+    }
+
+    /**
+     * Relasi Fallback Single Jadwal TO (Kompatibilitas existing)
      */
     public function jadwalTo(): BelongsTo
     {
@@ -35,7 +46,24 @@ class Peserta extends Authenticatable
     }
 
     /**
-     * Relasi ke data Nilai Ujian
+     * Relasi Banyak Nilai
+     */
+    public function nilais(): HasMany
+    {
+        return $this->hasMany(Nilai::class, 'peserta_id');
+    }
+
+    /**
+     * Helper Nilai per Jadwal Spesifik
+     */
+    public function nilaiPerJadwal(?int $jadwalToId = null)
+    {
+        $jadwalId = $jadwalToId ?? $this->jadwal_to_id;
+        return $this->nilais()->where('jadwal_to_id', $jadwalId)->first();
+    }
+
+    /**
+     * Relasi ke data Nilai Ujian (Single / fallback)
      */
     public function nilai(): HasOne
     {

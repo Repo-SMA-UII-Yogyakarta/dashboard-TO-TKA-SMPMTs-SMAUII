@@ -12,9 +12,10 @@ class NilaiImportService
      * Import Nilai peserta dari CSV (Toleran terhadap nilai kosong/null).
      *
      * @param string $filePath
+     * @param int|null $targetJadwalId
      * @return array
      */
-    public function importCsv(string $filePath): array
+    public function importCsv(string $filePath, ?int $targetJadwalId = null): array
     {
         $created = 0;
         $updated = 0;
@@ -69,8 +70,17 @@ class NilaiImportService
                     continue;
                 }
 
+                // Tentukan jadwal_to_id: dari kolom CSV jika ada, atau targetJadwalId, atau jadwal peserta
+                $rowJadwalId = !empty($data['id_jadwal_to']) 
+                    ? (int)trim($data['id_jadwal_to']) 
+                    : ($targetJadwalId ?? $peserta->jadwal_to_id);
+
                 // Parse nilai subtes yang toleran terhadap nilai kosong (null / numeric)
-                // Mendukung format subtes_1..4 atau nama spesifik penalaran/literasi/numerasi
+                // Subtes V5:
+                // 1. Bahasa Indonesia (subtes_1 / bahasa_indonesia / literasi_indo / b_indonesia)
+                // 2. Matematika (subtes_2 / matematika / numerasi)
+                // 3. Bahasa Inggris (subtes_3 / bahasa_inggris / literasi_inggris / b_inggris)
+                // 4. IPA (subtes_4 / ipa / penalaran / sains)
                 $parseScore = function ($val) {
                     if ($val === null || trim($val) === '') {
                         return null;
@@ -78,22 +88,42 @@ class NilaiImportService
                     return is_numeric(trim($val)) ? floatval(trim($val)) : null;
                 };
 
-                $penalaran = $parseScore($data['subtes_1'] ?? ($data['penalaran'] ?? null));
-                $literasiIndo = $parseScore($data['subtes_2'] ?? ($data['literasi_indo'] ?? null));
-                $literasiInggris = $parseScore($data['subtes_3'] ?? ($data['literasi_inggris'] ?? null));
-                $numerasi = $parseScore($data['subtes_4'] ?? ($data['numerasi'] ?? null));
+                $bahasaIndonesia = $parseScore(
+                    $data['subtes_1'] ?? ($data['bahasa_indonesia'] ?? ($data['b_indonesia'] ?? ($data['literasi_indo'] ?? null)))
+                );
+                $matematika = $parseScore(
+                    $data['subtes_2'] ?? ($data['matematika'] ?? ($data['numerasi'] ?? null))
+                );
+                $bahasaInggris = $parseScore(
+                    $data['subtes_3'] ?? ($data['bahasa_inggris'] ?? ($data['b_inggris'] ?? ($data['literasi_inggris'] ?? null)))
+                );
+                $ipa = $parseScore(
+                    $data['subtes_4'] ?? ($data['ipa'] ?? ($data['penalaran'] ?? null))
+                );
 
                 $rincianSkor = [
-                    'penalaran'        => $penalaran,
-                    'literasi_indo'    => $literasiIndo,
-                    'literasi_inggris' => $literasiInggris,
-                    'numerasi'         => $numerasi,
+                    'bahasa_indonesia' => $bahasaIndonesia,
+                    'matematika'       => $matematika,
+                    'bahasa_inggris'   => $bahasaInggris,
+                    'ipa'              => $ipa,
+                    // Backward-compatibility keys jika masih ada view lama yang membaca format lama
+                    'literasi_indo'    => $bahasaIndonesia,
+                    'numerasi'         => $matematika,
+                    'literasi_inggris' => $bahasaInggris,
+                    'penalaran'        => $ipa,
                 ];
 
-                $exists = Nilai::where('peserta_id', $peserta->id)->exists();
+                $existsQuery = Nilai::where('peserta_id', $peserta->id);
+                if ($rowJadwalId) {
+                    $existsQuery->where('jadwal_to_id', $rowJadwalId);
+                }
+                $exists = $existsQuery->exists();
 
                 Nilai::updateOrCreate(
-                    ['peserta_id' => $peserta->id],
+                    [
+                        'peserta_id'   => $peserta->id,
+                        'jadwal_to_id' => $rowJadwalId,
+                    ],
                     [
                         'rincian_skor' => $rincianSkor,
                     ]

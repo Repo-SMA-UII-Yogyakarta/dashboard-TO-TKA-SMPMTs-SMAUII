@@ -4,15 +4,37 @@
 
 @section('content')
 <div class="space-y-6">
-    <!-- Header Ringkasan Peserta -->
+    <!-- Header Ringkasan Peserta & Batch Switcher -->
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-            <span class="text-xs font-semibold text-uii-blue uppercase tracking-wider">Selamat Datang,</span>
+            <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs font-semibold text-uii-blue uppercase tracking-wider">Selamat Datang,</span>
+                @if(isset($daftarJadwal) && $daftarJadwal->count() > 1)
+                    <span class="bg-blue-100 text-uii-blue text-[10px] font-bold px-2 py-0.5 rounded-full">
+                        Multi-Batch ({{ $daftarJadwal->count() }} Terdaftar)
+                    </span>
+                @endif
+            </div>
             <h2 class="text-2xl font-black text-gray-900">{{ $peserta->nama }}</h2>
-            <p class="text-sm text-gray-500">{{ $peserta->sekolah_asal }} &bull; Username: <span class="font-mono font-bold text-gray-700">{{ $peserta->username }}</span></p>
+            <p class="text-sm text-gray-500">{{ $peserta->sekolah_asal }} &bull; No. Peserta: <span class="font-mono font-bold text-gray-700">{{ $peserta->nomor_peserta ?? 'TKA-' . $peserta->username }}</span></p>
         </div>
-        <div class="flex items-center gap-3">
-            <a href="{{ route('kartu.print') }}" target="_blank" class="btn-success text-xs md:text-sm py-2 px-3.5 shadow-sm">
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            @if(isset($daftarJadwal) && $daftarJadwal->count() > 1)
+                <!-- Dropdown Switcher Batch TO -->
+                <form method="GET" action="{{ route('dashboard') }}" class="flex items-center gap-2">
+                    <label for="jadwal_id" class="text-xs font-bold text-gray-600 whitespace-nowrap">Pilih Batch:</label>
+                    <select name="jadwal_id" id="jadwal_id" onchange="this.form.submit()" class="text-xs font-semibold py-2 px-3 border border-gray-300 rounded-lg bg-gray-50 focus:ring-2 focus:ring-uii-blue focus:outline-none">
+                        @foreach($daftarJadwal as $jadwalItem)
+                            <option value="{{ $jadwalItem->id }}" {{ ($activeJadwal && $activeJadwal->id == $jadwalItem->id) ? 'selected' : '' }}>
+                                {{ $jadwalItem->label }}
+                            </option>
+                        @endforeach
+                    </select>
+                </form>
+            @endif
+
+            <a href="{{ route('kartu.print', ['jadwal_id' => $activeJadwal ? $activeJadwal->id : null]) }}" target="_blank" class="btn-success text-xs md:text-sm py-2 px-3.5 shadow-sm inline-flex items-center justify-center">
                 <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                 Download Kartu
             </a>
@@ -27,25 +49,34 @@
                 Kartu Peserta
             </button>
 
-            <button {!! (!$isNilaiPublished || !$peserta->nilai) ? 'disabled' : 'onclick="switchTab(\'nilai\')"' !!} id="tab-btn-nilai" class="tab-btn inactive-tab py-3.5 px-3 md:px-1 border-b-2 font-bold text-sm inline-flex items-center gap-2 {{ (!$isNilaiPublished || !$peserta->nilai) ? 'opacity-50 cursor-not-allowed' : '' }}">
+            @php
+                $currentNilai = $nilaiAktif ?? $peserta->nilai;
+                $isNilaiDisabled = (!$isNilaiPublished || !$currentNilai);
+                $isScoreGatePassed = !$requireScore || !is_null($currentNilai);
+                $isPembahasanDisabled = (!$isPembahasanAvailable || !$isFileExists || !$isScoreGatePassed);
+            @endphp
+
+            <button {!! $isNilaiDisabled ? 'disabled' : 'onclick="switchTab(\'nilai\')"' !!} id="tab-btn-nilai" class="tab-btn inactive-tab py-3.5 px-3 md:px-1 border-b-2 font-bold text-sm inline-flex items-center gap-2 {{ $isNilaiDisabled ? 'opacity-50 cursor-not-allowed' : '' }}">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
                 Cek Nilai
                 @if(!$isNilaiPublished)
                     <span class="ml-1 text-[10px] bg-red-100 text-red-600 px-1.5 py-0.5 rounded-full font-medium">Belum Rilis</span>
-                @elseif(!$peserta->nilai)
+                @elseif(!$currentNilai)
                     <span class="ml-1 text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full font-medium">Nilai belum diunggah</span>
                 @else
                     <span class="ml-1 text-[10px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full font-medium">Tersedia</span>
                 @endif
             </button>
 
-            <button {!! (!$isPembahasanAvailable || !$isFileExists || !$peserta->nilai) ? 'disabled' : 'onclick="switchTab(\'pembahasan\')"' !!} id="tab-btn-pembahasan" class="tab-btn inactive-tab py-3.5 px-3 md:px-1 border-b-2 font-bold text-sm inline-flex items-center gap-2 {{ (!$isPembahasanAvailable || !$isFileExists || !$peserta->nilai) ? 'opacity-50 cursor-not-allowed' : '' }}">
+            <button {!! $isPembahasanDisabled ? 'disabled' : 'onclick="switchTab(\'pembahasan\')"' !!} id="tab-btn-pembahasan" class="tab-btn inactive-tab py-3.5 px-3 md:px-1 border-b-2 font-bold text-sm inline-flex items-center gap-2 {{ $isPembahasanDisabled ? 'opacity-50 cursor-not-allowed' : '' }}">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
                 Pembahasan
                 @if(!$isPembahasanAvailable)
                     <span class="ml-1 text-[10px] bg-red-100 text-red-600 px-1.5 py-0.5 rounded-full font-medium">Belum Rilis</span>
                 @elseif(!$isFileExists)
                     <span class="ml-1 text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full font-medium">Belum Ada</span>
+                @elseif($requireScore && !$currentNilai)
+                    <span class="ml-1 text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full font-medium">Perlu Nilai</span>
                 @else
                     <span class="ml-1 text-[10px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full font-medium">Tersedia</span>
                 @endif

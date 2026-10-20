@@ -31,14 +31,16 @@ class PesertaAuthController extends Controller
         $request->validate([
             'username' => 'required|string',
         ], [
-            'username.required' => 'Silakan masukkan username akun CBT Anda.',
+            'username.required' => 'Silakan masukkan Nomor Pendaftaran atau Username akun CBT Anda.',
         ]);
 
-        $username = trim($request->input('username'));
-        $peserta = Peserta::where('username', $username)->first();
+        $input = trim($request->input('username'));
+        $peserta = Peserta::where('username', $input)
+            ->orWhere('nomor_peserta', $input)
+            ->first();
 
         if (!$peserta) {
-            return back()->withInput()->with('error', 'Username Anda tidak ditemukan dalam server, silakan hubungi admin yang bertugas.');
+            return back()->withInput()->with('error', 'Nomor Pendaftaran tidak ditemukan dalam server, silakan hubungi admin yang bertugas.');
         }
 
         // Cek Sakelar Toggle Verifikasi Tanggal Lahir

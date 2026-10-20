@@ -6,7 +6,9 @@
 
     @php
         $isPublished = $isNilaiPublished ?? true;
-        $hasNilai = !is_null($peserta->nilai);
+        $evalNilai = $nilaiAktif ?? $peserta->nilai;
+        $hasNilai = !is_null($evalNilai);
+        $evalJadwal = $activeJadwal ?? $peserta->jadwalTo;
     @endphp
 
     @if(!$isPublished || !$hasNilai)
@@ -55,7 +57,7 @@
                 <div class="mt-6 pt-4 border-t border-blue-800/80 flex items-center justify-between">
                     <span class="text-xs text-blue-200">Hasil Evaluasi:</span>
                     <span class="font-bold text-xs bg-yellow-400 text-uii-blue-900 px-3 py-1 rounded-full shadow-sm">
-                        Rincian Subtes Tersedia
+                        Rincian 4 Subtes CBT
                     </span>
                 </div>
             </div>
@@ -73,41 +75,64 @@
                         <span class="font-mono font-bold text-gray-700">{{ $peserta->nomor_peserta ?? 'TKA-' . $peserta->username }}</span>
                     </div>
                     <div>
-                        <span class="text-gray-400 block">Jadwal:</span>
-                        <span class="font-semibold text-gray-700">{{ $peserta->jadwalTo ? $peserta->jadwalTo->batch : ($peserta->jadwalTo->sesi_waktu ?? '-') }}</span>
+                        <span class="text-gray-400 block">Jadwal / Gelombang:</span>
+                        <span class="font-semibold text-gray-700">{{ $evalJadwal ? $evalJadwal->batch : ($evalJadwal->sesi_waktu ?? '-') }}</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Box 3 & 4 (Span 2 kolom di Desktop untuk Rincian Subtes) -->
+            <!-- Box 3 & 4: Rincian 4 Subtes Baku V5 (1. Indo, 2. MTK, 3. Eng, 4. IPA) -->
             <div class="md:col-span-2 bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
                 <h4 class="text-sm font-bold text-gray-700 uppercase tracking-wider mb-4 flex items-center gap-2">
                     <svg class="w-4 h-4 text-uii-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                    Rincian Perolehan Subtes
+                    Rincian Perolehan Subtes CBT (V5)
                 </h4>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Subtes 1: Bahasa Indonesia -->
                     <div class="bg-gray-50 border border-gray-100 rounded-xl p-4 shadow-sm hover:shadow transition">
-                        <span class="text-xs text-gray-500 block">Penalaran Umum</span>
-                        <span class="text-2xl font-bold text-uii-blue mt-1 block">
-                            {{ $peserta->nilai->rincian_skor['penalaran'] ?? '-' }}
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[11px] font-bold text-gray-400 uppercase">Subtes 1</span>
+                            <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                        </div>
+                        <span class="text-xs text-gray-600 font-semibold block">Bahasa Indonesia</span>
+                        <span class="text-2xl font-black text-uii-blue mt-1 block">
+                            {{ $evalNilai->rincian_skor['bahasa_indonesia'] ?? ($evalNilai->rincian_skor['literasi_indo'] ?? '-') }}
                         </span>
                     </div>
+
+                    <!-- Subtes 2: Matematika -->
                     <div class="bg-gray-50 border border-gray-100 rounded-xl p-4 shadow-sm hover:shadow transition">
-                        <span class="text-xs text-gray-500 block">Literasi B. Indonesia</span>
-                        <span class="text-2xl font-bold text-uii-blue mt-1 block">
-                            {{ $peserta->nilai->rincian_skor['literasi_indo'] ?? '-' }}
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[11px] font-bold text-gray-400 uppercase">Subtes 2</span>
+                            <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                        </div>
+                        <span class="text-xs text-gray-600 font-semibold block">Matematika</span>
+                        <span class="text-2xl font-black text-uii-blue mt-1 block">
+                            {{ $evalNilai->rincian_skor['matematika'] ?? ($evalNilai->rincian_skor['numerasi'] ?? '-') }}
                         </span>
                     </div>
+
+                    <!-- Subtes 3: Bahasa Inggris -->
                     <div class="bg-gray-50 border border-gray-100 rounded-xl p-4 shadow-sm hover:shadow transition">
-                        <span class="text-xs text-gray-500 block">Literasi B. Inggris</span>
-                        <span class="text-2xl font-bold text-uii-blue mt-1 block">
-                            {{ $peserta->nilai->rincian_skor['literasi_inggris'] ?? '-' }}
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[11px] font-bold text-gray-400 uppercase">Subtes 3</span>
+                            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        </div>
+                        <span class="text-xs text-gray-600 font-semibold block">Bahasa Inggris</span>
+                        <span class="text-2xl font-black text-uii-blue mt-1 block">
+                            {{ $evalNilai->rincian_skor['bahasa_inggris'] ?? ($evalNilai->rincian_skor['literasi_inggris'] ?? '-') }}
                         </span>
                     </div>
+
+                    <!-- Subtes 4: IPA -->
                     <div class="bg-gray-50 border border-gray-100 rounded-xl p-4 shadow-sm hover:shadow transition">
-                        <span class="text-xs text-gray-500 block">Numerasi / Matematika</span>
-                        <span class="text-2xl font-bold text-uii-blue mt-1 block">
-                            {{ $peserta->nilai->rincian_skor['numerasi'] ?? '-' }}
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[11px] font-bold text-gray-400 uppercase">Subtes 4</span>
+                            <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+                        </div>
+                        <span class="text-xs text-gray-600 font-semibold block">IPA</span>
+                        <span class="text-2xl font-black text-uii-blue mt-1 block">
+                            {{ $evalNilai->rincian_skor['ipa'] ?? ($evalNilai->rincian_skor['penalaran'] ?? '-') }}
                         </span>
                     </div>
                 </div>

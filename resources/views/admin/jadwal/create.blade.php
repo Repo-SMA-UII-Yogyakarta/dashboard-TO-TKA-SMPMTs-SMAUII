@@ -15,7 +15,7 @@
     </div>
 
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-        <form action="{{ route('admin.jadwal.store') }}" method="POST" class="space-y-4">
+        <form action="{{ route('admin.jadwal.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
             @csrf
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -68,6 +68,25 @@
                     <input type="url" name="link_cbt_direct" value="{{ old('link_cbt_direct', 'https://to-aspdsmp.smauiiyk.sch.id/') }}" placeholder="https://..."
                         class="w-full text-xs px-3.5 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-uii-blue">
                     <p class="text-[10px] text-gray-400 mt-1">Akan ditambah parameter ?username=...&password=...</p>
+                </div>
+            </div>
+
+            <!-- Media Pembahasan Spesifik Batch V5 -->
+            <div class="p-4 bg-blue-50/50 rounded-xl border border-blue-200 space-y-3">
+                <span class="text-xs font-bold text-uii-blue uppercase block">Media Pembahasan Khusus Batch Ini (V5)</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[11px] font-bold text-gray-700 uppercase mb-1">File Dokumen Pembahasan (PDF)</label>
+                        <input type="file" name="file_pembahasan" accept=".pdf"
+                            class="block w-full text-xs text-gray-900 border border-gray-300 rounded-lg bg-white p-2 focus:ring-2 focus:ring-uii-blue">
+                        <span class="text-[10px] text-gray-400 mt-0.5 block">Format PDF, maksimal 20MB.</span>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-gray-700 uppercase mb-1">Link Video / URL Pembahasan (Opsional)</label>
+                        <input type="url" name="link_pembahasan" value="{{ old('link_pembahasan') }}" placeholder="https://youtube.com/... atau Drive"
+                            class="w-full text-xs px-3 py-2 border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-uii-blue">
+                        <span class="text-[10px] text-gray-400 mt-0.5 block">Link eksternal untuk dipelajari siswa.</span>
+                    </div>
                 </div>
             </div>
 

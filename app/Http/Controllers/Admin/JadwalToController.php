@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\JadwalTo;
 use Illuminate\Http\Request;
 
+use Illuminate\Support\Facades\Storage;
+
 class JadwalToController extends Controller
 {
     /**
@@ -39,6 +41,8 @@ class JadwalToController extends Controller
             'link_cbt_direct'        => 'nullable|url|max:255',
             'tanggal_pelaksanaan'    => 'nullable|date',
             'keterangan'             => 'nullable|string',
+            'link_pembahasan'        => 'nullable|url|max:255',
+            'file_pembahasan'        => 'nullable|file|mimes:pdf|max:20480',
             'is_active'              => 'nullable|boolean',
             'is_nilai_active'        => 'nullable|boolean',
             'nilai_released_at'      => 'nullable|date',
@@ -49,6 +53,13 @@ class JadwalToController extends Controller
         $validated['is_active'] = $request->has('is_active');
         $validated['is_nilai_active'] = $request->has('is_nilai_active');
         $validated['is_pembahasan_active'] = $request->has('is_pembahasan_active');
+
+        if ($request->hasFile('file_pembahasan')) {
+            $file = $request->file('file_pembahasan');
+            $fileName = 'pembahasan_batch_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $path = $file->storeAs('pembahasan', $fileName, 'public');
+            $validated['file_pembahasan'] = $path;
+        }
 
         JadwalTo::create($validated);
 
@@ -77,6 +88,8 @@ class JadwalToController extends Controller
             'link_cbt_direct'        => 'nullable|url|max:255',
             'tanggal_pelaksanaan'    => 'nullable|date',
             'keterangan'             => 'nullable|string',
+            'link_pembahasan'        => 'nullable|url|max:255',
+            'file_pembahasan'        => 'nullable|file|mimes:pdf|max:20480',
             'is_active'              => 'nullable|boolean',
             'is_nilai_active'        => 'nullable|boolean',
             'nilai_released_at'      => 'nullable|date',
@@ -87,6 +100,19 @@ class JadwalToController extends Controller
         $validated['is_active'] = $request->has('is_active');
         $validated['is_nilai_active'] = $request->has('is_nilai_active');
         $validated['is_pembahasan_active'] = $request->has('is_pembahasan_active');
+
+        if ($request->hasFile('file_pembahasan')) {
+            // Hapus file lama jika ada
+            if ($jadwal->file_pembahasan && Storage::disk('public')->exists($jadwal->file_pembahasan)) {
+                Storage::disk('public')->delete($jadwal->file_pembahasan);
+            }
+            $file = $request->file('file_pembahasan');
+            $fileName = 'pembahasan_batch_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $path = $file->storeAs('pembahasan', $fileName, 'public');
+            $validated['file_pembahasan'] = $path;
+        } else {
+            unset($validated['file_pembahasan']);
+        }
 
         $jadwal->update($validated);
 

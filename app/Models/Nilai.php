@@ -12,12 +12,21 @@ class Nilai extends Model
 
     protected $fillable = [
         'peserta_id',
+        'jadwal_to_id',
         'rincian_skor',
     ];
 
     protected $casts = [
         'rincian_skor' => 'array',
     ];
+
+    /**
+     * Relasi ke Jadwal TO
+     */
+    public function jadwalTo(): BelongsTo
+    {
+        return $this->belongsTo(JadwalTo::class, 'jadwal_to_id');
+    }
 
     /**
      * Relasi balik ke Peserta

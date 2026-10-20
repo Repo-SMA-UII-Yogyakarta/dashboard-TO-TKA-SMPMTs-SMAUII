@@ -56,10 +56,10 @@
                         <th class="p-3.5">Nama Siswa</th>
                         <th class="p-3.5">Asal Sekolah</th>
                         <th class="p-3.5">Batch / Jadwal</th>
-                        <th class="p-3.5 text-center">Penalaran</th>
-                        <th class="p-3.5 text-center">Lit. Indo</th>
-                        <th class="p-3.5 text-center">Lit. Inggris</th>
-                        <th class="p-3.5 text-center">Numerasi</th>
+                        <th class="p-3.5 text-center">B. Indonesia</th>
+                        <th class="p-3.5 text-center">Matematika</th>
+                        <th class="p-3.5 text-center">B. Inggris</th>
+                        <th class="p-3.5 text-center">IPA</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -69,12 +69,20 @@
                         <td class="p-3.5 font-bold text-gray-900">{{ $item->peserta ? $item->peserta->nama : 'User Dihapus' }}</td>
                         <td class="p-3.5 text-gray-500">{{ $item->peserta ? $item->peserta->sekolah_asal : '-' }}</td>
                         <td class="p-3.5 text-uii-blue font-semibold">
-                            {{ $item->peserta && $item->peserta->jadwalTo ? $item->peserta->jadwalTo->batch : '-' }}
+                            {{ $item->jadwalTo ? $item->jadwalTo->batch : ($item->peserta && $item->peserta->jadwalTo ? $item->peserta->jadwalTo->batch : '-') }}
                         </td>
-                        <td class="p-3.5 text-center font-mono">{{ $item->rincian_skor['penalaran'] ?? '-' }}</td>
-                        <td class="p-3.5 text-center font-mono">{{ $item->rincian_skor['literasi_indo'] ?? '-' }}</td>
-                        <td class="p-3.5 text-center font-mono">{{ $item->rincian_skor['literasi_inggris'] ?? '-' }}</td>
-                        <td class="p-3.5 text-center font-mono">{{ $item->rincian_skor['numerasi'] ?? '-' }}</td>
+                        <td class="p-3.5 text-center font-mono">
+                            {{ $item->rincian_skor['bahasa_indonesia'] ?? ($item->rincian_skor['literasi_indo'] ?? '-') }}
+                        </td>
+                        <td class="p-3.5 text-center font-mono">
+                            {{ $item->rincian_skor['matematika'] ?? ($item->rincian_skor['numerasi'] ?? '-') }}
+                        </td>
+                        <td class="p-3.5 text-center font-mono">
+                            {{ $item->rincian_skor['bahasa_inggris'] ?? ($item->rincian_skor['literasi_inggris'] ?? '-') }}
+                        </td>
+                        <td class="p-3.5 text-center font-mono">
+                            {{ $item->rincian_skor['ipa'] ?? ($item->rincian_skor['penalaran'] ?? '-') }}
+                        </td>
                     </tr>
                     @empty
                     <tr>
@@ -101,22 +109,36 @@
             <button onclick="closeImportNilaiModal()" class="text-gray-400 hover:text-gray-600">&times;</button>
         </div>
 
-        <!-- Download Template CSV Standar -->
+        <!-- Download Template CSV Standar V5 -->
         <div class="mb-4">
             <a href="{{ route('admin.nilai.template') }}" class="text-xs text-uii-blue font-bold hover:underline inline-flex items-center gap-1">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                Download Template CSV Nilai (Format V3)
+                Download Template CSV Nilai (Format V5 Baku)
             </a>
         </div>
 
         <form action="{{ route('admin.nilai.import') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
             @csrf
             <div>
-                <!-- Format note -->
+                <!-- Format note V5 -->
                 <div class="mb-3 p-3 bg-blue-50 border border-blue-100 rounded-lg text-xs text-blue-800">
-                    <p class="font-semibold mb-1">Struktur Kolom CSV Baru:</p>
-                    <code class="text-[11px] bg-white px-2 py-0.5 rounded border border-blue-200 block text-blue-900 overflow-x-auto">username,subtes_1,subtes_2,subtes_3,subtes_4</code>
-                    <p class="mt-1 text-[11px] text-blue-700">Pencocokan data otomatis berdasarkan <code>username</code>. Nilai yang dikosongkan akan diisi null secara aman tanpa kalkulasi total/status.</p>
+                    <p class="font-semibold mb-1">Struktur Kolom CSV V5:</p>
+                    <code class="text-[11px] bg-white px-2 py-0.5 rounded border border-blue-200 block text-blue-900 overflow-x-auto">username,subtes_1,subtes_2,subtes_3,subtes_4,id_jadwal_to</code>
+                    <p class="mt-1 text-[11px] text-blue-700 leading-relaxed">
+                        Urutan Subtes: <strong>1. B. Indonesia, 2. Matematika, 3. B. Inggris, 4. IPA</strong>.<br>
+                        Nilai yang dikosongkan akan diisi null secara aman.
+                    </p>
+                </div>
+
+                <div class="mb-3">
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Target Jadwal / Batch TO (Opsional):</label>
+                    <select name="jadwal_to_id" class="w-full text-xs px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-uii-blue bg-white">
+                        <option value="">-- Sesuai Kolom CSV / Jadwal Terdaftar Siswa --</option>
+                        @foreach($jadwalList as $j)
+                            <option value="{{ $j->id }}">{{ $j->label }}</option>
+                        @endforeach
+                    </select>
+                    <span class="text-[10px] text-gray-400 mt-1 block">Jika dipilih, seluruh nilai yang diimpor akan dipetakan ke jadwal ini (kecuali baris CSV menentukan kolom id_jadwal_to).</span>
                 </div>
 
                 <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Pilih File CSV Nilai:</label>
@@ -127,7 +149,7 @@
 
             <div class="flex items-center justify-end gap-2 pt-4 border-t border-gray-100">
                 <button type="button" onclick="closeImportNilaiModal()" class="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-lg">Batal</button>
-                <button type="submit" class="btn-primary text-xs py-2 px-4 shadow">Unggah & Simpan Nilai</button>
+                <button type="submit" class="btn-primary text-xs py-2 px-4 shadow font-bold">Unggah & Simpan Nilai</button>
             </div>
         </form>
     </div>

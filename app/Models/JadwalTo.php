@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class JadwalTo extends Model
 {
@@ -21,6 +22,8 @@ class JadwalTo extends Model
         'link_cbt_direct',
         'tanggal_pelaksanaan',
         'keterangan',
+        'file_pembahasan',
+        'link_pembahasan',
         'is_active',
         'is_nilai_active',
         'nilai_released_at',
@@ -60,10 +63,19 @@ class JadwalTo extends Model
     }
 
     /**
-     * Relasi ke data Peserta yang terdaftar di jadwal/batch ini
+     * Relasi Many-to-Many ke Peserta yang terdaftar di jadwal/batch ini
      */
-    public function pesertas(): HasMany
+    public function pesertas(): BelongsToMany
     {
-        return $this->hasMany(Peserta::class, 'jadwal_to_id');
+        return $this->belongsToMany(Peserta::class, 'peserta_jadwal_to')
+                    ->withTimestamps();
+    }
+
+    /**
+     * Relasi ke Data Nilai dalam Batch Ini
+     */
+    public function nilais(): HasMany
+    {
+        return $this->hasMany(Nilai::class, 'jadwal_to_id');
     }
 }

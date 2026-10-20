@@ -113,10 +113,14 @@ class PesertaImportService
                     $updateData['jadwal_to_id'] = $rowJadwalId;
                 }
 
-                Peserta::updateOrCreate(
+                $peserta = Peserta::updateOrCreate(
                     ['username' => $username],
                     $updateData
                 );
+
+                if ($rowJadwalId) {
+                    $peserta->jadwalTos()->syncWithoutDetaching([$rowJadwalId]);
+                }
 
                 if ($exists) {
                     $updated++;

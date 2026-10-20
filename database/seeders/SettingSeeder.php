@@ -28,5 +28,25 @@ class SettingSeeder extends Seeder
             ['key' => 'birthdate_verification_enabled'],
             ['value' => '1'] // Default ON (2-step verification aktif)
         );
+
+        Setting::updateOrCreate(
+            ['key' => 'require_score_for_pembahasan'],
+            ['value' => '1'] // Default ON (wajib punya nilai untuk unduh pembahasan)
+        );
+
+        Setting::updateOrCreate(
+            ['key' => 'brosur_spmb_path'],
+            ['value' => null]
+        );
+
+        Setting::updateOrCreate(
+            ['key' => 'brosur_spmb_type'],
+            ['value' => 'image']
+        );
+
+        Setting::updateOrCreate(
+            ['key' => 'brosur_spmb_enabled'],
+            ['value' => '1'] // Default ON (tampilkan pop-up modal brosur SPMB)
+        );
     }
 }
