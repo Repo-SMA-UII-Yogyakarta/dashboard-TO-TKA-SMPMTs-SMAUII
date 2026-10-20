@@ -17,18 +17,30 @@ class AdminPesertaController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Peserta::with(['nilai', 'jadwalTo'])->latest();
+        // Eager load relasi jadwalTos dan nilais.jadwalTo
+        $query = Peserta::with(['jadwalTos', 'jadwalTo', 'nilais.jadwalTo'])->latest();
 
-        // Filter Tahun
+        // Filter Tahun (Cek di jadwalTo legacy ATAU pivot jadwalTos)
         if ($request->filled('tahun')) {
-            $query->whereHas('jadwalTo', function($q) use ($request) {
-                $q->where('tahun', $request->input('tahun'));
+            $tahun = $request->input('tahun');
+            $query->where(function($q) use ($tahun) {
+                $q->whereHas('jadwalTo', function($sub) use ($tahun) {
+                    $sub->where('tahun', $tahun);
+                })->orWhereHas('jadwalTos', function($sub) use ($tahun) {
+                    $sub->where('tahun', $tahun);
+                });
             });
         }
 
-        // Filter Jadwal TO (Batch)
+        // Filter Jadwal TO (Batch) - CEK DI PIVOT DAN KOLOM LEGACY
         if ($request->filled('jadwal_to_id')) {
-            $query->where('jadwal_to_id', $request->input('jadwal_to_id'));
+            $jadwalId = $request->input('jadwal_to_id');
+            $query->where(function($q) use ($jadwalId) {
+                $q->where('jadwal_to_id', $jadwalId)
+                  ->orWhereHas('jadwalTos', function($sub) use ($jadwalId) {
+                      $sub->where('jadwal_tos.id', $jadwalId);
+                  });
+            });
         }
 
         // Filter Sekolah
@@ -66,10 +78,18 @@ class AdminPesertaController extends Controller
         // Daftar sekolah untuk dropdown
         $sekolahQuery = Peserta::select('sekolah_asal')->whereNotNull('sekolah_asal')->where('sekolah_asal', '!=', '');
         if ($request->filled('jadwal_to_id')) {
-            $sekolahQuery->where('jadwal_to_id', $request->input('jadwal_to_id'));
+            $jid = $request->input('jadwal_to_id');
+            $sekolahQuery->where(function($q) use ($jid) {
+                $q->where('jadwal_to_id', $jid)
+                  ->orWhereHas('jadwalTos', function($sub) use ($jid) {
+                      $sub->where('jadwal_tos.id', $jid);
+                  });
+            });
         } elseif ($request->filled('tahun')) {
-            $sekolahQuery->whereHas('jadwalTo', function($q) use ($request) {
-                $q->where('tahun', $request->input('tahun'));
+            $thn = $request->input('tahun');
+            $sekolahQuery->where(function($q) use ($thn) {
+                $q->whereHas('jadwalTo', fn($sub) => $sub->where('tahun', $thn))
+                  ->orWhereHas('jadwalTos', fn($sub) => $sub->where('tahun', $thn));
             });
         }
         $sekolahList = $sekolahQuery->distinct()->orderBy('sekolah_asal')->pluck('sekolah_asal');

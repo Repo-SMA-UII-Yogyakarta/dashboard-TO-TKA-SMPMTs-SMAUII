@@ -6,7 +6,7 @@
 
     @php
         $isPublished = $isNilaiPublished ?? true;
-        $evalNilai = $nilaiAktif ?? $peserta->nilai;
+        $evalNilai = $nilaiAktif;
         $hasNilai = !is_null($evalNilai);
         $evalJadwal = $activeJadwal ?? $peserta->jadwalTo;
     @endphp

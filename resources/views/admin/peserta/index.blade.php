@@ -151,8 +151,22 @@
                             <td class="p-3.5 font-mono text-gray-600 bg-gray-50 rounded">{{ $item->password }}</td>
                             <td class="p-3.5 font-bold text-gray-900">{{ $item->nama }}</td>
                             <td class="p-3.5 text-gray-600">{{ $item->sekolah_asal }}</td>
-                            <td class="p-3.5 text-uii-blue font-semibold">
-                                {{ $item->jadwalTo ? $item->jadwalTo->batch : '-' }}
+                            <td class="p-3.5">
+                                @if($item->jadwalTos && $item->jadwalTos->count() > 0)
+                                    <div class="flex flex-wrap gap-1">
+                                        @foreach($item->jadwalTos as $jto)
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-uii-blue border border-blue-200">
+                                                {{ $jto->batch }}
+                                            </span>
+                                        @endforeach
+                                    </div>
+                                @elseif($item->jadwalTo)
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-gray-100 text-gray-700">
+                                        {{ $item->jadwalTo->batch }}
+                                    </span>
+                                @else
+                                    <span class="text-gray-400 italic">-</span>
+                                @endif
                             </td>
                             <td class="p-3.5 text-gray-500 whitespace-nowrap">{{ $item->tanggal_lahir ? $item->tanggal_lahir->format('d/m/Y') : '-' }}</td>
                             <td class="p-3.5 text-gray-600">

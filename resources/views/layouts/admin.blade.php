@@ -38,9 +38,6 @@
                         <a href="{{ route('admin.nilai.index') }}" class="px-3 py-2 rounded-md text-xs font-semibold {{ request()->routeIs('admin.nilai.*') ? 'bg-blue-800 text-yellow-300' : 'text-blue-100 hover:bg-blue-800/60' }}">
                             Nilai Ujian
                         </a>
-                        <a href="{{ route('admin.pembahasan.index') }}" class="px-3 py-2 rounded-md text-xs font-semibold {{ request()->routeIs('admin.pembahasan.*') ? 'bg-blue-800 text-yellow-300' : 'text-blue-100 hover:bg-blue-800/60' }}">
-                            File Pembahasan
-                        </a>
                         <a href="{{ route('admin.settings.index') }}" class="px-3 py-2 rounded-md text-xs font-semibold {{ request()->routeIs('admin.settings.*') ? 'bg-blue-800 text-yellow-300' : 'text-blue-100 hover:bg-blue-800/60' }}">
                             Pengaturan
                         </a>

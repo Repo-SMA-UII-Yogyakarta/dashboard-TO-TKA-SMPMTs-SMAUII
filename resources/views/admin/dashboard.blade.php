@@ -14,8 +14,8 @@
             <a href="{{ route('admin.peserta.index') }}" class="btn-primary text-xs py-2 px-3.5 shadow-sm">
                 Kelola Peserta & CBT
             </a>
-            <a href="{{ route('admin.pembahasan.index') }}" class="btn-accent text-xs py-2 px-3.5 shadow-sm">
-                Pengaturan Pembahasan
+            <a href="{{ route('admin.jadwal.index') }}" class="btn-accent text-xs py-2 px-3.5 shadow-sm">
+                Master Jadwal TO
             </a>
         </div>
     </div>

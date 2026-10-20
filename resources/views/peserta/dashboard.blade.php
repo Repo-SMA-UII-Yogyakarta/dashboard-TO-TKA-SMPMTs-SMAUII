@@ -50,7 +50,7 @@
             </button>
 
             @php
-                $currentNilai = $nilaiAktif ?? $peserta->nilai;
+                $currentNilai = $nilaiAktif;
                 $isNilaiDisabled = (!$isNilaiPublished || !$currentNilai);
                 $isScoreGatePassed = !$requireScore || !is_null($currentNilai);
                 $isPembahasanDisabled = (!$isPembahasanAvailable || !$isFileExists || !$isScoreGatePassed);

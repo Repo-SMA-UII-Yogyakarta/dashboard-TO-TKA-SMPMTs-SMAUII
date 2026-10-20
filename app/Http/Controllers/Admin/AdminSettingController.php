@@ -78,16 +78,17 @@ class AdminSettingController extends Controller
     public function uploadBrosurSpmb(Request $request)
     {
         $request->validate([
-            'brosur_file' => 'required|file|mimes:jpg,jpeg,png,pdf|max:10240',
+            'brosur_file' => 'required|file|mimes:pdf,jpg,jpeg,jpe,png,webp|max:10240',
         ], [
             'brosur_file.required' => 'Silakan pilih berkas brosur SPMB.',
-            'brosur_file.mimes'    => 'Format brosur harus berupa JPG, JPEG, PNG, atau PDF.',
+            'brosur_file.mimes'    => 'Format brosur harus berupa PDF, JPG, JPEG, JPE, PNG, atau WEBP.',
             'brosur_file.max'      => 'Ukuran file brosur maksimal 10MB.',
         ]);
 
         $file = $request->file('brosur_file');
         $extension = strtolower($file->getClientOriginalExtension());
-        $type = in_array($extension, ['jpg', 'jpeg', 'png']) ? 'image' : 'pdf';
+        $imageExtensions = ['jpg', 'jpeg', 'jpe', 'png', 'webp'];
+        $type = in_array($extension, $imageExtensions) ? 'image' : 'pdf';
 
         // Hapus file lama jika ada
         $oldPath = Setting::get('brosur_spmb_path');
@@ -100,7 +101,8 @@ class AdminSettingController extends Controller
 
         Setting::set('brosur_spmb_path', $path);
         Setting::set('brosur_spmb_type', $type);
+        Setting::set('brosur_spmb_enabled', '1');
 
-        return back()->with('success', 'Brosur SPMB berhasil diunggah.');
+        return back()->with('success', "Berkas Brosur SPMB ({$extension}) berhasil diunggah dan diaktifkan!");
     }
 }

@@ -54,12 +54,21 @@ class Peserta extends Authenticatable
     }
 
     /**
-     * Helper Nilai per Jadwal Spesifik
+     * Helper Nilai per Jadwal Spesifik (STRICT BATCH ISOLATION)
+     * Mengambil nilai khusus untuk batch yang dipilih.
+     * JANGAN PERNAH fallback ke jadwal lain jika nilai batch ini belum ada!
      */
     public function nilaiPerJadwal(?int $jadwalToId = null)
     {
-        $jadwalId = $jadwalToId ?? $this->jadwal_to_id;
-        return $this->nilais()->where('jadwal_to_id', $jadwalId)->first();
+        if (!$jadwalToId) {
+            $jadwalToId = $this->jadwal_to_id;
+        }
+
+        if (!$jadwalToId) {
+            return null;
+        }
+
+        return $this->nilais()->where('jadwal_to_id', $jadwalToId)->first();
     }
 
     /**

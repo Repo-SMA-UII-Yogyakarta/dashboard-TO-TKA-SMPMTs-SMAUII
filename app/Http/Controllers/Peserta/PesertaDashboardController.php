@@ -43,8 +43,8 @@ class PesertaDashboardController extends Controller
             session(['selected_jadwal_id' => $activeJadwal->id]);
         }
 
-        // Ambil nilai untuk jadwal terpilih
-        $nilaiAktif = $activeJadwal ? $peserta->nilaiPerJadwal($activeJadwal->id) : $peserta->nilai;
+        // Ambil nilai untuk jadwal terpilih (Strict Batch Isolation)
+        $nilaiAktif = $activeJadwal ? $peserta->nilaiPerJadwal($activeJadwal->id) : null;
 
         // Evaluasi Ketersediaan File Pembahasan (Prioritas file jadwal batch terkait, fallback setting)
         $batchFile = $activeJadwal ? $activeJadwal->file_pembahasan : null;

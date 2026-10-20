@@ -7,7 +7,6 @@ use App\Http\Controllers\Admin\Auth\AdminAuthController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminPesertaController;
 use App\Http\Controllers\Admin\AdminNilaiController;
-use App\Http\Controllers\Admin\AdminPembahasanController;
 use App\Http\Controllers\Admin\AdminSettingController;
 use App\Http\Controllers\Admin\JadwalToController;
 
@@ -84,12 +83,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/nilai', [AdminNilaiController::class, 'index'])->name('nilai.index');
         Route::post('/nilai/import', [AdminNilaiController::class, 'import'])->name('nilai.import');
         Route::get('/nilai/template/download', [AdminNilaiController::class, 'downloadTemplate'])->name('nilai.template');
-
-        // Manajemen Pembahasan PDF Global
-        Route::get('/pembahasan', [AdminPembahasanController::class, 'index'])->name('pembahasan.index');
-        Route::post('/pembahasan/upload', [AdminPembahasanController::class, 'upload'])->name('pembahasan.upload');
-        Route::post('/pembahasan/toggle', [AdminPembahasanController::class, 'toggle'])->name('pembahasan.toggle');
-        Route::get('/pembahasan/test-download', [AdminPembahasanController::class, 'downloadTest'])->name('pembahasan.test-download');
 
         // Pengaturan Sistem (Toggle Nilai, Tanggal Lahir, Sakelar Pembahasan, Brosur SPMB)
         Route::get('/settings', [AdminSettingController::class, 'index'])->name('settings.index');

@@ -111,10 +111,10 @@
                     @csrf
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Unggah Berkas Brosur SPMB Baru</label>
-                        <input type="file" name="brosur_file" accept=".jpg,.jpeg,.png,.pdf" required
+                        <input type="file" name="brosur_file" accept=".pdf,.jpg,.jpeg,.jpe,.png,.webp" required
                             class="block w-full text-xs text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 p-2.5 focus:outline-none focus:ring-2 focus:ring-uii-blue">
                         <span class="text-[10px] text-gray-400 mt-1 block">
-                            Format yang didukung: <strong>JPG, JPEG, PNG, atau PDF</strong>. Maksimal 10MB.
+                            Format yang didukung: <strong>PDF, JPG, JPEG, JPE, PNG, WEBP</strong>. Maksimal 10MB.
                         </span>
                     </div>
 
